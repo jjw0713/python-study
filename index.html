@@ -185,13 +185,12 @@ textarea.code.small{min-height:90px;margin-bottom:0}
  </section>
 </main>
 <footer class="wrap">
- 예제 파일은 <code>C:\Users\JJW\python-study</code> 에 풀어 두었습니다. 경로 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으세요.<br>
+ 예제 파일은 강의 2섹션의 "예제소스 &amp; 예제파일" 압축 파일에 들어 있어요. 파일 이름 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으면 바로 찾을 수 있어요.<br>
  <div class="acts" style="margin:14px 0"><button class="btn g" id="exp">백업 파일 저장</button><label class="btn g" for="imp">백업 불러오기</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
  강의실: <a href="https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373">인프런에서 열기</a>
 </footer>
 <script>
 {
-const ROOT='C:\\Users\\JJW\\python-study\\';
 const LINK='https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373';
 const P=n=>'PDF\\'+n+'.pdf', C=n=>'source_code\\'+n;
 const S=[
@@ -729,7 +728,7 @@ function toggle(k){
  st[k]={done:d,at:d?today():'',memo:v.memo||''};persist(k);render();
 }
 function fileRows(f){
- return f.map(p=>`<div class="file"><code>${esc(ROOT+p)}</code><button data-copy="${esc(ROOT+p)}">복사</button></div>`+(TIP[p]?`<div class="tip">${esc(TIP[p])}</div>`:'')).join('');
+ return f.map(p=>{const nm=p.split('\\').pop(),lab=p.startsWith('PDF')?'PDF':/\.py$/.test(nm)?'예제':'폴더';return `<div class="file"><span class="chip" style="margin:0">${lab}</span><code>${esc(nm)}</code><button data-copy="${esc(nm)}">복사</button></div>`+(TIP[p]?`<div class="tip">${esc(TIP[p])}</div>`:'')}).join('');
 }
 function nextItem(){return items.find(x=>!isDone(x.k))}
 
