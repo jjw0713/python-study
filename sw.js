@@ -1,6 +1,6 @@
 // 앱 화면과 파이썬 엔진을 캐시해 오프라인에서도 열리고 실행되게 함.
 // 실행 중 input() 입력을 위해 교차 출처 격리(COOP/COEP) 헤더도 붙임.
-const C = 'pyp-v10', PY = 'pyodide-0.28.3';
+const C = 'pyp-v11', PY = 'pyodide-0.28.3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'py-worker.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {

@@ -75,7 +75,10 @@ summary h3{font-size:19px}
 .row.open{background:var(--card)}
 .rh{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:52px}
 .ck{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
-.ck b{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:.15s}
+.ck b{width:24px;height:24px;border-radius:7px;border:2px solid light-dark(#7d8fa1,#71859a);background:light-dark(#fff,#0f1a24);display:grid;place-items:center;transition:.15s}
+.ck:hover b{border-color:var(--blue)}
+#xall{min-height:36px;padding:0 12px;margin-left:auto}
+#xall+.seg{margin-left:8px!important}
 .row.done .ck b{background:var(--blue);border-color:var(--blue)}
 .row.done .ck b::after{content:"";width:7px;height:12px;border:solid var(--yel);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
 .num{font:500 14px "IBM Plex Sans KR";color:var(--mute);text-align:center}
@@ -244,6 +247,7 @@ textarea#code::selection{background:light-dark(rgba(48,105,152,.28),rgba(121,192
    <button data-view="quiz" aria-pressed="false">개념 퀴즈</button>
    <button data-view="run" aria-pressed="false">파이썬 실행기</button>
   </div>
+  <button class="btn g" id="xall">모두 펼치기</button>
   <div class="seg" id="fseg" role="group" aria-label="보기" style="margin-left:auto">
    <button id="f-all" aria-pressed="true">전체</button>
    <button id="f-todo" aria-pressed="false">남은 것만</button>
@@ -961,7 +965,7 @@ function setView(v){
  view=['list','quiz','run'].includes(v)?v:'list';
  document.body.dataset.view=view;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==view));
- $('list').hidden=view!='list';$('fseg').hidden=view!='list';
+ $('list').hidden=view!='list';$('fseg').hidden=view!='list';$('xall').hidden=view!='list';
  $('quizv').hidden=view!='quiz';$('runv').hidden=view!='run';
  if(view=='quiz')renderQuiz();
  if(view=='list')renderList();
@@ -1057,14 +1061,19 @@ document.addEventListener('click',e=>{
  else if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='복사됨';setTimeout(()=>t.textContent='복사',1200)}).catch(()=>{t.textContent='직접 선택해 복사'})}
  else if(t.id=='f-all'||t.id=='f-todo'){filter=t.id=='f-all'?'all':'todo';try{localStorage.setItem('py-filter',filter)}catch(_){};$('f-all').setAttribute('aria-pressed',filter=='all');$('f-todo').setAttribute('aria-pressed',filter=='todo');renderList()}
 });
-document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s==null)return;e.target.open?openSecs.add(+s):openSecs.delete(+s)},true);
+document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s==null)return;e.target.open?openSecs.add(+s):openSecs.delete(+s);saveOpen()},true);
+function saveOpen(){try{localStorage.setItem('py-open',JSON.stringify([...openSecs]))}catch(_){}xLabel()}
+function xLabel(){$('xall').textContent=openSecs.size>=S.length?'모두 접기':'모두 펼치기'}
+$('xall').addEventListener('click',()=>{const all=openSecs.size>=S.length;openSecs.clear();if(!all)S.forEach(x=>openSecs.add(x.i));document.querySelectorAll('#list details.sec').forEach(d=>{d.open=!all});saveOpen()});
 let mt=null;
 document.addEventListener('input',e=>{const k=e.target.dataset.memo;if(!k)return;
  const v=st[k]||{done:false,at:''};st[k]={done:!!v.done,at:v.at||'',memo:e.target.value};
  clearTimeout(mt);mt=setTimeout(()=>persist(k),700)});
 
 // open the section with the next item
+try{JSON.parse(localStorage.getItem('py-open')||'[]').forEach(i=>openSecs.add(+i))}catch(_){}
 {const n=nextItem();if(n)openSecs.add(n.s)}
+xLabel();
 try{if(localStorage.getItem('py-filter')=='todo'){filter='todo';$('f-all').setAttribute('aria-pressed','false');$('f-todo').setAttribute('aria-pressed','true')}}catch(_){}
 render();
 
