@@ -195,6 +195,30 @@ textarea.code.small{min-height:90px;margin-bottom:0}
 .askrow{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;margin:2px 0}
 .ask{font:16px ui-monospace,Consolas,"Noto Sans KR",monospace;background:#0b131b;color:#ffd43b;border:1px solid #ffd43b;border-radius:6px;padding:4px 8px;width:14em;max-width:60vw}
 .askbtn{border:0;background:#ffd43b;color:#14202b;font-weight:700;border-radius:6px;min-height:34px;padding:0 12px}
+.edw{display:flex;border:1px solid var(--line);border-radius:8px;background:light-dark(#fbfcfd,#0b131b);overflow:hidden}
+.edw:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.gut,.hl{margin:0;font:15px/1.55 ui-monospace,Consolas,"Noto Sans KR",monospace;white-space:pre;tab-size:4;overflow:hidden;pointer-events:none}
+.gut{flex:none;padding:10px 8px 10px 6px;min-width:2.4em;text-align:right;color:light-dark(#98a4b0,#5d6d7c);background:light-dark(#f1f4f7,#0f1a24);border-right:1px solid var(--line);user-select:none}
+.gut code,.hl code{display:block;font:inherit;will-change:transform}
+.gut .en{color:#fff;background:#c2410c;border-radius:3px;padding:0 2px}
+.edc{position:relative;flex:1;min-width:0}
+.hl{position:absolute;inset:0;padding:10px;color:var(--ink)}
+.hl code{position:relative;width:max-content;min-width:100%}
+.hl .el{position:absolute;left:-10px;right:-10px;background:light-dark(rgba(220,38,38,.13),rgba(248,113,113,.2));border-left:3px solid #dc2626}
+textarea#code{display:block;position:relative;margin:0;border:0;border-radius:0;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
+textarea#code:focus-visible{outline:none}
+textarea#code::placeholder{color:light-dark(#8592a0,#66778a);-webkit-text-fill-color:light-dark(#8592a0,#66778a)}
+textarea#code::selection{background:light-dark(rgba(48,105,152,.28),rgba(121,192,255,.3))}
+.t-k{color:light-dark(#7c3aad,#d2a8ff)}
+.t-s{color:light-dark(#08783a,#86e0a7)}
+.t-n{color:light-dark(#b45309,#ffb86b)}
+.t-c{color:light-dark(#768391,#7f8c99);font-style:italic}
+.t-b{color:light-dark(#0b5cad,#79c0ff)}
+.t-f{color:light-dark(#a1340c,#ffd479)}
+.jl{margin-left:10px;border:0;border-radius:6px;background:#c2410c;color:#fff;font-weight:700;min-height:32px;padding:0 10px}
+.bk{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:10px;background:light-dark(#fff7d1,#3a3210);color:light-dark(#14202b,#fff3c4);border-radius:10px;padding:10px 12px;font-size:14px}
+.bk span{flex:1 1 220px}
+.bk .btn{min-height:36px;padding:0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -208,6 +232,7 @@ textarea.code.small{min-height:90px;margin-bottom:0}
    <div class="bar"><i id="bar" style="width:0"></i></div>
    <div class="secbars" id="secbars"></div>
    <p class="note" id="status">불러오는 중…</p>
+   <div class="bk" id="bk" hidden><span id="bkmsg"></span><button class="btn y" id="bknow">지금 백업</button><button class="btn g" id="bklater">나중에</button></div>
   </div>
   <div class="next" id="next"></div>
  </div>
@@ -243,7 +268,7 @@ textarea.code.small{min-height:90px;margin-bottom:0}
   </div>
   <div class="rgrid">
    <div class="col">
-    <div><label for="code">코드</label><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="print('Hello, Python!')"></textarea>
+    <div><label for="code">코드</label><div class="edw"><pre class="gut" aria-hidden="true"><code id="gutc">1</code></pre><div class="edc"><pre class="hl" aria-hidden="true"><code id="hlc"></code></pre><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="print('Hello, Python!')"></textarea></div></div>
      <div class="kbar" id="kbar"><div class="krow" id="krow1"></div><div class="krow" id="krow2"></div></div></div>
     <div><label for="stdin" id="stdinlab">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
    </div>
@@ -684,7 +709,7 @@ function renderFiles(){
  $('file').innerHTML=ids.map(id=>`<option value="${esc(id)}"${id==FS.cur?' selected':''}>${esc(FS.list[id].n)}</option>`).join('')+'<option value="__new">+ 새 파일</option>';
  $('fdel').disabled=FS.cur=='scratch';$('freset').hidden=!TPL[FS.cur];
 }
-function loadEditor(){const f=FS.list[FS.cur];$('code').value=f.c||'';$('stdin').value=f.i||'';UNDO.length=0;REDO.length=0;out.textContent='';$('hint').hidden=true}
+function loadEditor(){const f=FS.list[FS.cur];$('code').value=f.c||'';$('stdin').value=f.i||'';UNDO.length=0;REDO.length=0;out.textContent='';$('hint').hidden=true;$('code').scrollTop=0;$('code').scrollLeft=0;$('code').dispatchEvent(new Event('input'))}
 let ct=null;
 function saveCode(){const f=FS.list[FS.cur];if(!f)return;const c=$('code').value,i=$('stdin').value;if(f.c===c&&f.i===i)return;f.c=c;f.i=i;f.t=Date.now();fsSave()}
 ['code','stdin'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(saveCode,500)}));
@@ -812,8 +837,46 @@ if(window.visualViewport){visualViewport.addEventListener('resize',placeBar);vis
 
 // 글자 크기
 const FK='py-run-font';let fs=15;try{fs=+localStorage.getItem(FK)||15}catch(e){}
-function setFont(n){fs=Math.max(12,Math.min(24,n));ed.style.fontSize=fs+'px';$('out').style.fontSize=(fs-1)+'px';try{localStorage.setItem(FK,fs)}catch(e){}}
+function setFont(n){fs=Math.max(12,Math.min(24,n));ed.style.fontSize=fs+'px';document.querySelectorAll('.gut,.hl').forEach(x=>x.style.fontSize=fs+'px');if(self.hlReady)hlSoon();$('out').style.fontSize=(fs-1)+'px';try{localStorage.setItem(FK,fs)}catch(e){}}
 setFont(fs);
+
+// ===== 코드 색 구분 · 줄 번호 · 오류 줄 =====
+const hlc=$('hlc'),gutc=$('gutc');let errLine=0,hlRaf=0;
+const PYKW=new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+const PYBI=new Set('print input len range int str float list dict tuple set bool type open enumerate zip sorted reversed sum min max abs round map filter isinstance super self format any all chr ord divmod pow id hex bin iter next object Exception ValueError TypeError KeyError IndexError'.split(' '));
+const TOK=/(#[^\n]*)|((?:[rRbBuUfF]{1,2})?(?:'''[\s\S]*?(?:'''|$)|"""[\s\S]*?(?:"""|$)|'(?:\\.|[^'\\\n])*'?|"(?:\\.|[^"\\\n])*"?))|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?j?\b)|(@[A-Za-z_]\w*)|([A-Za-z_\uAC00-\uD7A3][\w\uAC00-\uD7A3]*)/g;
+function pyHL(t){
+ let o='',last=0,prev='',m;TOK.lastIndex=0;
+ while((m=TOK.exec(t))){
+  if(m.index>last)o+=esc(t.slice(last,m.index));
+  const w=m[0];let c='';
+  if(m[1])c='t-c';else if(m[2])c='t-s';else if(m[3])c='t-n';else if(m[4])c='t-k';
+  else if(PYKW.has(w))c='t-k';else if(prev=='def'||prev=='class')c='t-f';else if(PYBI.has(w))c='t-b';
+  o+=c?`<span class="${c}">${esc(w)}</span>`:esc(w);
+  if(m[5])prev=w;else if(!/^\s*$/.test(t.slice(last,m.index)))prev='';
+  last=TOK.lastIndex;
+ }
+ return o+esc(t.slice(last));
+}
+function lineH(){return fs*1.55}
+function hlNow(){
+ hlRaf=0;const t=ed.value,n=t.split('\n').length;
+ let g='';for(let i=1;i<=n;i++)g+=(i==errLine?`<span class="en">${i}</span>`:i)+'\n';
+ gutc.innerHTML=g;
+ hlc.innerHTML=(errLine&&errLine<=n?`<i class="el" style="top:${(errLine-1)*lineH()}px;height:${lineH()}px"></i>`:'')+pyHL(t)+'\n';
+ hlScroll();
+}
+function hlSoon(){if(!hlRaf)hlRaf=requestAnimationFrame(hlNow)}
+function hlScroll(){const x=ed.scrollLeft,y=ed.scrollTop;hlc.style.transform=`translate(${-x}px,${-y}px)`;gutc.style.transform=`translateY(${-y}px)`}
+ed.addEventListener('input',()=>{if(errLine){errLine=0}hlSoon()});
+ed.addEventListener('scroll',hlScroll,{passive:true});
+function setErrLine(n){errLine=n;hlNow()}
+function gotoLine(n){
+ const ls=ed.value.split('\n');let pos=0;for(let i=0;i<n-1&&i<ls.length;i++)pos+=ls[i].length+1;
+ ed.scrollIntoView({block:'center'});ed.focus({preventScroll:true});ed.setSelectionRange(pos,pos+(ls[n-1]||'').length);
+ ed.scrollTop=Math.max(0,(n-3)*lineH());hlScroll();
+}
+self.hlReady=true;hlNow();
 $('fdn').addEventListener('click',()=>setFont(fs-1));$('fup').addEventListener('click',()=>setFont(fs+1));
 
 const HINT={
@@ -857,7 +920,10 @@ function mkWorker(){
    if(i>=0)lines=['Traceback (most recent call last):',...lines.slice(i)];
    const msg=lines.join('\n').trim();outAdd('\n'+msg+'\n','er');
    const last=lines.filter(l=>l.trim()).pop()||'';const m=last.match(/^(\w+)/);const ty=m&&m[1];
-   if(ty&&HINT[ty]){$('hint').hidden=false;$('hint').textContent=ty+': '+HINT[ty]}
+   const lm=[...d.m.matchAll(/File "main\.py", line (\d+)/g)].pop(),ln=lm?+lm[1]:0;
+   if(ln)setErrLine(ln);
+   if((ty&&HINT[ty])||ln){const h=$('hint');h.hidden=false;h.textContent=ty&&HINT[ty]?ty+': '+HINT[ty]:(ty||'오류')+'가 났어요.';
+    if(ln){const b=document.createElement('button');b.className='jl';b.textContent=ln+'번째 줄 보기';b.addEventListener('click',()=>gotoLine(ln));h.append(b)}}
    setRun(false);
   }
  };
@@ -877,7 +943,7 @@ function askInput(){
 }
 function runCode(){
  if(running)return;
- out.textContent='';delete out.dataset.full;$('hint').hidden=true;sawEOF=false;
+ out.textContent='';delete out.dataset.full;$('hint').hidden=true;sawEOF=false;if(errLine){errLine=0;hlNow()}
  const msg={code:$('code').value,stdin:$('stdin').value};saveCode();
  setRun(true);
  if(!wk)mkWorker();
@@ -917,7 +983,8 @@ setView(location.hash.slice(1));
 
 
 function persist(k){
- try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
+ try{localStorage.setItem(LS,JSON.stringify(st));localStorage.setItem('py-changed',Date.now())}catch(e){}
+ askPersist();
  if(db&&base){db.doc(base+'/'+k).set(st[k]).catch(()=>{$('status').textContent='저장 실패: 이 기기에만 저장됨'})}
 }
 let toastT=null,undoK=null,undoV=null;
@@ -925,7 +992,7 @@ function showToast(m){$('toastmsg').textContent=m;$('toast').hidden=false;clearT
 function toggle(k){
  const v=st[k]||{};const d=!v.done;undoK=k;undoV=st[k]?{...st[k]}:null;
  st[k]={done:d,at:d?today():'',memo:v.memo||''};persist(k);render();
- showToast((d?'완료: ':'완료 해제: ')+byK[k].t);
+ showToast((d?'완료: ':'완료 해제: ')+byK[k].t);checkBackup();
 }
 function fileRows(f){
  return f.map(p=>{const nm=p.split('\\').pop(),lab=p.startsWith('PDF')?'PDF':/\.py$/.test(nm)?'예제':'폴더';return `<div class="file"><span class="chip" style="margin:0">${lab}</span><code>${esc(nm)}</code><button data-copy="${esc(nm)}">복사</button></div>`+(TIP[p]?`<div class="tip">${esc(TIP[p])}</div>`:'')}).join('');
@@ -1003,12 +1070,38 @@ render();
 
 // app mode: this device only, with backup file
 loaded=true;
-$('status').textContent='이 기기에 자동 저장됨 · 다른 기기로 옮길 땐 아래 백업 사용';
+
+// ===== 기록 보호 · 백업 알림 =====
+let persisted=false;
+async function askPersist(){
+ try{if(persisted||!navigator.storage||!navigator.storage.persist)return;persisted=await navigator.storage.persisted();if(!persisted)persisted=await navigator.storage.persist();showStatus()}catch(e){}
+}
+function showStatus(){$('status').textContent=(persisted?'이 기기에 자동 저장됨 · 브라우저가 지우지 않도록 보호 중':'이 기기에 자동 저장됨')+' · 다른 기기로 옮길 땐 아래 백업 사용'}
+const lsNum=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
+const DAY=864e5;
+function checkBackup(){
+ const done=Object.values(st).filter(v=>v&&v.done).length;
+ const bAt=lsNum('py-backup-at'),ch=lsNum('py-changed'),snooze=lsNum('py-backup-snooze'),now=Date.now();
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ let msg='';
+ if(done>=3&&now>snooze){
+  if(!bAt)msg='아직 백업 파일이 없어요. 브라우저 데이터를 지우거나 폰을 바꾸면 기록이 사라질 수 있어요.';
+  else if(ch>bAt&&now-bAt>7*DAY)msg='마지막 백업이 '+Math.floor((now-bAt)/DAY)+'일 전이에요. 그 뒤 공부한 기록도 백업해 두세요.';
+  if(msg&&ios&&!standalone)msg+=' 아이폰 Safari는 한동안 안 열면 기록을 지울 수 있으니, 공유 → 홈 화면에 추가로 앱처럼 설치하면 더 안전해요.';
+ }
+ $('bkmsg').textContent=msg;$('bk').hidden=!msg;
+}
+$('bknow').addEventListener('click',()=>$('exp').click());
+$('bklater').addEventListener('click',()=>{try{localStorage.setItem('py-backup-snooze',Date.now()+3*DAY)}catch(e){}checkBackup()});
+(async()=>{try{if(navigator.storage&&navigator.storage.persisted)persisted=await navigator.storage.persisted()}catch(e){}showStatus()})();
+checkBackup();
 render();
 $('exp').addEventListener('click',()=>{
  const blob=new Blob([JSON.stringify({app:'py-progress',v:2,saved:today(),st,quiz:qst,files:(saveCode(),FS)},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='python-progress-'+today()+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ try{localStorage.setItem('py-backup-at',Date.now())}catch(e){}checkBackup();askPersist();
 });
 $('imp').addEventListener('change',async e=>{
  const f=e.target.files[0];if(!f)return;
@@ -1021,7 +1114,7 @@ $('imp').addEventListener('change',async e=>{
    if(!L.scratch)L.scratch={n:'연습장',c:'',i:'',t:Date.now()};FS={cur:'scratch',list:L};fsSave();loadEditor();renderFiles()}
   else if(typeof o.code=='string'){FS.list.scratch.c=o.code;FS.list.scratch.i=String(o.stdin||'');FS.cur='scratch';fsSave();loadEditor();renderFiles()}
   openSecs.clear();{const n=nextItem();if(n)openSecs.add(n.s)}
-  render();$('status').textContent='백업을 불러왔어요 ('+Object.keys(ok).length+'개 항목)';
+  render();checkBackup();$('status').textContent='백업을 불러왔어요 ('+Object.keys(ok).length+'개 항목)';
  }catch(_){$('status').textContent='백업 파일을 읽지 못했어요'}
  e.target.value='';
 });
