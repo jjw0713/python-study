@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1720);--ink:light-dark(#14202b,#e6edf3);--mute:light-dark(#5b6b78,#93a4b3);--line:light-dark(#e3e8ed,#22313f);--blue:#306998;--hero:light-dark(#306998,#173a59);--yel:#ffd43b;--card:light-dark(#f5f8fb,#15212c);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -173,7 +173,8 @@ textarea.code.small{min-height:90px;margin-bottom:0}
  summary h3{font-size:17px}
  .sn{width:38px;height:38px}
  .rbar{gap:8px}
- .rbar select{flex:1 1 100%}
+ #tpl{flex:1 1 100%}
+ #file{flex:1 1 0}
  .rbar .btn{padding:0 12px}
  .rbar .seg button{padding:0 10px}
  .qc{padding:14px;gap:4px}
@@ -183,6 +184,17 @@ textarea.code.small{min-height:90px;margin-bottom:0}
  .out{min-height:200px}
  .qq{font-size:19px}
 }
+.qsc{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;padding:0 8px;border-radius:10px;background:var(--yel);color:#14202b;vertical-align:1px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);background:#14202b;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);font-size:14px}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{flex:none;border:0;background:var(--yel);color:#14202b;font-weight:700;border-radius:8px;min-height:38px;padding:0 12px}
+@media(max-width:700px){.toast{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+.rbar.frow{margin-bottom:10px}
+#file{flex:1 1 180px;font-weight:700}
+#tpl{flex:1 1 200px}
+.askrow{display:inline-flex;gap:6px;align-items:center;vertical-align:middle;margin:2px 0}
+.ask{font:16px ui-monospace,Consolas,"Noto Sans KR",monospace;background:#0b131b;color:#ffd43b;border:1px solid #ffd43b;border-radius:6px;padding:4px 8px;width:14em;max-width:60vw}
+.askbtn{border:0;background:#ffd43b;color:#14202b;font-weight:700;border-radius:6px;min-height:34px;padding:0 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -215,8 +227,14 @@ textarea.code.small{min-height:90px;margin-bottom:0}
  <div id="list"></div>
  <section id="quizv" hidden></section>
  <section id="runv" hidden>
+  <div class="rbar frow">
+   <select id="file" aria-label="내 코드 파일"></select>
+   <button class="btn g" id="fren">이름 바꾸기</button>
+   <button class="btn g" id="fdel">삭제</button>
+   <select id="tpl" aria-label="실습 열기"><option value="">실습 열기…</option></select>
+   <button class="btn g" id="freset" hidden>시작 코드로</button>
+  </div>
   <div class="rbar">
-   <select id="tpl" aria-label="예제 불러오기"><option value="">실습 시작 코드 불러오기…</option></select>
    <button class="btn" id="runbtn">실행</button>
    <button class="btn g" id="stop" disabled>중지</button>
    <button class="btn g" id="clr">출력 지우기</button>
@@ -227,7 +245,7 @@ textarea.code.small{min-height:90px;margin-bottom:0}
    <div class="col">
     <div><label for="code">코드</label><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="print('Hello, Python!')"></textarea>
      <div class="kbar" id="kbar"><div class="krow" id="krow1"></div><div class="krow" id="krow2"></div></div></div>
-    <div><label for="stdin">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
+    <div><label for="stdin" id="stdinlab">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
    </div>
    <div class="col">
     <div><span class="lab2">출력</span><pre class="out" id="out"></pre></div>
@@ -237,15 +255,14 @@ textarea.code.small{min-height:90px;margin-bottom:0}
   <p class="foot">Ctrl+Enter 실행 · Tab은 공백 4칸 · 괄호와 따옴표는 자동으로 닫혀요 · 폰에서는 코드 칸을 누르면 키보드 위에 코딩 키가 붙어요 · 무한 반복이면 중지 · 파일 쓰기(open, os, csv)는 브라우저 안의 가상 폴더에서만 되고 PC 파일은 건드리지 않아요 · 코드는 이 기기에 자동 저장돼요</p>
  </section>
 </main>
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button id="toastundo">되돌리기</button></div>
 <nav class="bnav" aria-label="화면"><button data-view="list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>커리큘럼</button><button data-view="quiz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg>개념 퀴즈</button><button data-view="run" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>실행기</button></nav>
 <footer class="wrap">
  예제 파일은 강의 2섹션의 "예제소스 &amp; 예제파일" 압축 파일에 들어 있어요. 파일 이름 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으면 바로 찾을 수 있어요.<br>
  <div class="acts" style="margin:14px 0"><button class="btn g" id="exp">백업 파일 저장</button><label class="btn g" for="imp">백업 불러오기</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
- 강의실: <a href="https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373">인프런에서 열기</a>
 </footer>
 <script>
 {
-const LINK='https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373';
 const P=n=>'PDF\\'+n+'.pdf', C=n=>'source_code\\'+n;
 const S=[
  {t:'파이썬 시작하세요',quiz:1,L:[[1,'파이썬 & 프로그래밍 소개 (1-1)',[P('Chapter01-01-파이썬 & 프로그래밍 소개')]],[2,'파이썬 & 프로그래밍 소개 (1-2)',[]],[3,'기본 환경 설정 (2-1) · Windows',[P('Chapter01-02-파이썬 기본 환경 설정')]],[4,'기본 환경 설정 (2-2) · macOS',[]]]},
@@ -655,17 +672,39 @@ else:
 `}
 };
 {const sel=$('tpl');Object.entries(TPL).forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t.n;sel.append(o)})}
-const CK='py-run-code';
-try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){$('code').value=c.code||'';$('stdin').value=c.stdin||''}}catch(e){}
-let ct=null;
-function saveCode(){try{localStorage.setItem(CK,JSON.stringify({code:$('code').value,stdin:$('stdin').value}))}catch(e){}}
-['code','stdin'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(saveCode,500)}));
-function loadCode(code,stdin){
- const cur=$('code').value.trim();
- if(cur&&cur!==code.trim()&&!confirm('지금 코드를 지우고 불러올까요?'))return false;
- $('code').value=code;$('stdin').value=stdin||'';saveCode();out.textContent='';$('hint').hidden=true;setView('run');$('code').focus();return true;
+const SAB_OK=typeof SharedArrayBuffer!='undefined'&&self.crossOriginIsolated===true;
+const FK2='py-files-v1';
+let FS={cur:'scratch',list:{}};
+try{const o=JSON.parse(localStorage.getItem(FK2)||'null');if(o&&o.list&&typeof o.list=='object')FS=o}catch(e){}
+if(!FS.list.scratch){let c='',i='';try{const o=JSON.parse(localStorage.getItem('py-run-code')||'null');if(o){c=o.code||'';i=o.stdin||''}}catch(e){}FS.list.scratch={n:'연습장',c,i,t:Date.now()}}
+if(!FS.list[FS.cur])FS.cur='scratch';
+const fsSave=()=>{try{localStorage.setItem(FK2,JSON.stringify(FS))}catch(e){}};
+function renderFiles(){
+ const ids=Object.keys(FS.list).sort((a,b)=>a=='scratch'?-1:b=='scratch'?1:(FS.list[b].t||0)-(FS.list[a].t||0));
+ $('file').innerHTML=ids.map(id=>`<option value="${esc(id)}"${id==FS.cur?' selected':''}>${esc(FS.list[id].n)}</option>`).join('')+'<option value="__new">+ 새 파일</option>';
+ $('fdel').disabled=FS.cur=='scratch';$('freset').hidden=!TPL[FS.cur];
 }
-$('tpl').addEventListener('change',e=>{const t=TPL[e.target.value];e.target.value='';if(t)loadCode(t.c,t.i)});
+function loadEditor(){const f=FS.list[FS.cur];$('code').value=f.c||'';$('stdin').value=f.i||'';UNDO.length=0;REDO.length=0;out.textContent='';$('hint').hidden=true}
+let ct=null;
+function saveCode(){const f=FS.list[FS.cur];if(!f)return;const c=$('code').value,i=$('stdin').value;if(f.c===c&&f.i===i)return;f.c=c;f.i=i;f.t=Date.now();fsSave()}
+['code','stdin'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(saveCode,500)}));
+function openFile(id){saveCode();FS.cur=id;fsSave();loadEditor();renderFiles()}
+function openMission(k){const t=TPL[k];if(!t)return;if(!FS.list[k])FS.list[k]={n:t.n,c:t.c,i:SAB_OK?'':(t.i||''),t:Date.now()};openFile(k);setView('run');$('code').focus()}
+function loadCode(code,stdin){
+ saveCode();const f=FS.list.scratch,cur=(f.c||'').trim();
+ if(cur&&cur!==code.trim()&&!confirm('연습장의 코드를 지우고 불러올까요? (다른 파일은 그대로예요)'))return false;
+ f.c=code;f.i=stdin||'';f.t=Date.now();FS.cur='scratch';fsSave();loadEditor();renderFiles();setView('run');$('code').focus();return true;
+}
+$('code').value=FS.list[FS.cur].c||'';$('stdin').value=FS.list[FS.cur].i||'';renderFiles();
+$('tpl').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(k)openMission(k)});
+$('file').addEventListener('change',e=>{const v=e.target.value;
+ if(v=='__new'){const n=prompt('새 파일 이름','내 코드 '+Object.keys(FS.list).length);
+  if(n&&n.trim()){saveCode();const id='f'+Date.now();FS.list[id]={n:n.trim().slice(0,40),c:'',i:'',t:Date.now()};openFile(id);$('code').focus()}else renderFiles()}
+ else openFile(v)});
+$('fren').addEventListener('click',()=>{const f=FS.list[FS.cur];const n=prompt('파일 이름',f.n);if(n&&n.trim()){f.n=n.trim().slice(0,40);fsSave();renderFiles()}});
+$('fdel').addEventListener('click',()=>{if(FS.cur=='scratch')return;if(confirm("'"+FS.list[FS.cur].n+"' 파일을 지울까요?")){delete FS.list[FS.cur];FS.cur='scratch';fsSave();loadEditor();renderFiles()}});
+$('freset').addEventListener('click',()=>{const t=TPL[FS.cur];if(t&&confirm('이 실습을 시작 코드로 되돌릴까요? 지금 코드는 지워져요.')){FS.list[FS.cur].c=t.c;FS.list[FS.cur].i=SAB_OK?'':(t.i||'');fsSave();loadEditor()}});
+if(SAB_OK)$('stdinlab').textContent='input() 미리 넣을 값 (선택) · 비워 두면 실행 중에 출력 칸에서 직접 입력해요';
 // ===== 편집 도우미 (폰 입력) =====
 const ed=$('code');
 const UNDO=[],REDO=[];let lastSnap=0;
@@ -777,23 +816,6 @@ function setFont(n){fs=Math.max(12,Math.min(24,n));ed.style.fontSize=fs+'px';$('
 setFont(fs);
 $('fdn').addEventListener('click',()=>setFont(fs-1));$('fup').addEventListener('click',()=>setFont(fs+1));
 
-const PYV='0.28.3';
-const WSRC=`importScripts('https://cdn.jsdelivr.net/pyodide/v${PYV}/full/pyodide.js');
-let py=null;
-const ready=loadPyodide().then(p=>{py=p;postMessage({t:'ready'})}).catch(e=>postMessage({t:'fail',m:String(e)}));
-let buf='';const dec=new TextDecoder(),dec2=new TextDecoder();
-function flush(){if(buf){postMessage({t:'out',m:buf});buf=''}}
-onmessage=async e=>{
- await ready;if(!py)return;
- const lines=e.data.stdin===''?[]:e.data.stdin.split('\\n');let i=0;
- py.setStdout({write:b=>{buf+=dec.decode(b,{stream:true});if(buf.length>4000)flush();return b.length}});
- py.setStderr({write:b=>{flush();postMessage({t:'err',m:dec2.decode(b,{stream:true})});return b.length}});
- py.setStdin({stdin:()=>{flush();if(i<lines.length){const v=lines[i++];postMessage({t:'in',m:v+'\\n'});return v}postMessage({t:'eof'});return null}});
- const g=py.globals.get('dict')();
- try{await py.runPythonAsync(e.data.code,{globals:g,filename:'main.py'});flush();postMessage({t:'done'})}
- catch(err){flush();postMessage({t:'error',m:String(err&&err.message||err)})}
- finally{try{g.destroy()}catch(_){}}
-};`;
 const HINT={
  NameError:'정의되지 않은 이름을 썼어요. 변수 이름 오타, 따옴표 빠진 문자열, 값을 넣기 전에 쓴 건 아닌지 보세요.',
  SyntaxError:'문법 오류예요. 괄호와 따옴표 짝, if/for/def 줄 끝의 콜론(:)을 확인하세요.',
@@ -804,20 +826,21 @@ const HINT={
  ValueError:'값의 형태가 맞지 않아요. 예: int("abc")는 숫자로 바꿀 수 없어요.',
  ZeroDivisionError:'0으로 나눴어요.',
  AttributeError:'그 값에는 없는 메서드나 속성이에요. 철자와 자료형을 확인하세요.',
- EOFError:'input()이 읽을 값이 없어요. "input() 값" 칸에 input() 횟수만큼 한 줄씩 채워 주세요.',
+ EOFError:'input()이 읽을 값이 없어요. "input() 값" 칸에 input() 횟수만큼 한 줄씩 채워 주세요. (이 기기에서는 실행 중 입력이 지원되지 않아요)',
  ModuleNotFoundError:'브라우저 실행기에 없는 모듈이에요. 표준 모듈 대부분은 되지만 외부 패키지는 안 될 수 있어요.',
  FileNotFoundError:'파일이 없어요. 실행기 안의 가상 폴더에는 PC 파일이 없으니, 먼저 open(..., "w")로 만들어서 연습하세요.',
  UnboundLocalError:'함수 안에서 값을 넣기 전에 그 변수를 썼어요.',
  RecursionError:'함수가 자기 자신을 끝없이 부르고 있어요. 멈추는 조건을 확인하세요.'
 };
-let wk=null,wkReady=false,running=false,pending=null,sawEOF=false,lt=null;
+let wk=null,wkReady=false,running=false,pending=null,sawEOF=false,lt=null,sab=null;
 const out=$('out');
 function outAdd(t,cls){if(out.textContent.length>200000){if(!out.dataset.full){out.dataset.full=1;const s=document.createElement('span');s.className='sys';s.textContent='\n[출력이 너무 많아 생략해요]\n';out.append(s)}return}
  const s=document.createElement('span');if(cls)s.className=cls;s.textContent=t;out.append(s);out.scrollTop=out.scrollHeight}
 const pyst=t=>{$('pystat').textContent=t};
 function setRun(on){running=on;$('runbtn').disabled=on;$('stop').disabled=!on}
 function mkWorker(){
- wk=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));wkReady=false;
+ wk=new Worker('py-worker.js');wkReady=false;
+ if(SAB_OK){sab=new SharedArrayBuffer(8+16384);wk.postMessage({t:'sab',sab})}
  const t0=Date.now();clearInterval(lt);pyst('파이썬 엔진 불러오는 중…');
  lt=setInterval(()=>{if(!wkReady)pyst('파이썬 엔진 불러오는 중… '+Math.round((Date.now()-t0)/1000)+'초')},1000);
  wk.onmessage=e=>{const d=e.data;
@@ -827,6 +850,7 @@ function mkWorker(){
   else if(d.t=='in')outAdd(d.m,'in');
   else if(d.t=='err')outAdd(d.m,'er');
   else if(d.t=='eof')sawEOF=true;
+  else if(d.t=='ask')askInput();
   else if(d.t=='done'){outAdd('\n[실행 끝]\n','sys');setRun(false)}
   else if(d.t=='error'){
    let lines=d.m.split('\n');const i=lines.findIndex(l=>l.includes('File "main.py"'));
@@ -839,6 +863,18 @@ function mkWorker(){
  };
  wk.onerror=()=>{clearInterval(lt);pyst('실행기 오류가 났어요. 다시 실행해 보세요.');try{wk.terminate()}catch(_){}wk=null;setRun(false)};
 }
+function askInput(){
+ const row=document.createElement('span');row.className='askrow';
+ const inp=document.createElement('input');inp.className='ask';inp.setAttribute('aria-label','input() 값 입력');inp.autocomplete='off';inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');inp.spellcheck=false;inp.enterKeyHint='send';
+ const b=document.createElement('button');b.type='button';b.className='askbtn';b.textContent='입력';
+ row.append(inp,b);out.append(row);out.scrollTop=out.scrollHeight;inp.focus();
+ let sent=false;
+ const send=()=>{if(sent||!sab)return;sent=true;const v=inp.value;row.remove();
+  const bytes=new TextEncoder().encode(v).subarray(0,16384),ctl=new Int32Array(sab,0,2);
+  new Uint8Array(sab,8).set(bytes);ctl[1]=bytes.length;Atomics.store(ctl,0,1);Atomics.notify(ctl,0)};
+ inp.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();send()}});
+ b.addEventListener('click',send);
+}
 function runCode(){
  if(running)return;
  out.textContent='';delete out.dataset.full;$('hint').hidden=true;sawEOF=false;
@@ -849,8 +885,9 @@ function runCode(){
  if(matchMedia('(max-width:860px)').matches){ed.blur();setTimeout(()=>out.parentElement.scrollIntoView({block:'start'}),350)}
 }
 $('runbtn').addEventListener('click',runCode);
-$('stop').addEventListener('click',()=>{if(!running)return;try{wk.terminate()}catch(_){}wk=null;wkReady=false;pending=null;clearInterval(lt);outAdd('\n[중지했어요]\n','sys');pyst('중지됨 · 다음 실행 때 엔진을 다시 불러와요');setRun(false)});
-$('clr').addEventListener('click',()=>{out.textContent='';$('hint').hidden=true});
+$('stop').addEventListener('click',()=>{if(!running)return;out.querySelectorAll('.askrow').forEach(x=>x.remove());try{wk.terminate()}catch(_){}wk=null;wkReady=false;pending=null;clearInterval(lt);outAdd('\n[중지했어요]\n','sys');pyst('중지됨 · 다음 실행 때 엔진을 다시 불러와요');setRun(false)});
+$('clr').addEventListener('click',()=>{if(running&&out.querySelector('.askrow'))return;out.textContent='';$('hint').hidden=true});
+(async()=>{try{if(!('caches' in self))return;const c=await caches.open('pyodide-0.28.3');const k=await c.keys();if(k.length>=4&&!wk)pyst('엔진이 저장돼 있어 오프라인에서도 실행돼요'+(SAB_OK?' · input()은 실행 중에 직접 입력':''))}catch(e){}})();
 
 // ===== 화면 전환 =====
 let view='list';
@@ -861,6 +898,7 @@ function setView(v){
  $('list').hidden=view!='list';$('fseg').hidden=view!='list';
  $('quizv').hidden=view!='quiz';$('runv').hidden=view!='run';
  if(view=='quiz')renderQuiz();
+ if(view=='list')renderList();
  const h=view=='list'?'':'#'+view;if(location.hash!==h)history.replaceState(null,'',h||location.pathname);
 }
 document.addEventListener('click',e=>{
@@ -872,7 +910,7 @@ document.addEventListener('click',e=>{
  else if(t.id=='qnext'){qz.i++;qz.picked=null;renderQuiz()}
  else if(t.id=='qback'){qz=null;renderQuiz()}
  else if(t.dataset.try){const [si,k]=t.dataset.try.split(':').map(Number);loadCode(QZ[si][k].code+'\n','')}
- else if(t.dataset.tpl){const x=TPL[t.dataset.tpl];if(x)loadCode(x.c,x.i)}
+ else if(t.dataset.tpl)openMission(t.dataset.tpl);
 });
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 setView(location.hash.slice(1));
@@ -882,9 +920,12 @@ function persist(k){
  try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
  if(db&&base){db.doc(base+'/'+k).set(st[k]).catch(()=>{$('status').textContent='저장 실패: 이 기기에만 저장됨'})}
 }
+let toastT=null,undoK=null,undoV=null;
+function showToast(m){$('toastmsg').textContent=m;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').hidden=true},5000)}
 function toggle(k){
- const v=st[k]||{};const d=!v.done;
+ const v=st[k]||{};const d=!v.done;undoK=k;undoV=st[k]?{...st[k]}:null;
  st[k]={done:d,at:d?today():'',memo:v.memo||''};persist(k);render();
+ showToast((d?'완료: ':'완료 해제: ')+byK[k].t);
 }
 function fileRows(f){
  return f.map(p=>{const nm=p.split('\\').pop(),lab=p.startsWith('PDF')?'PDF':/\.py$/.test(nm)?'예제':'폴더';return `<div class="file"><span class="chip" style="margin:0">${lab}</span><code>${esc(nm)}</code><button data-copy="${esc(nm)}">복사</button></div>`+(TIP[p]?`<div class="tip">${esc(TIP[p])}</div>`:'')}).join('');
@@ -902,17 +943,17 @@ function renderHero(){
  const n=nextItem();
  if(!n){$('next').innerHTML='<span class="lab">다음 할 일</span><h2>전체 완주!</h2><p>이제 크몽 포트폴리오용 프로젝트를 만들 차례예요.</p>';return}
  const s=S[n.s];
- const label=n.kind=='l'?`${n.n}강`:n.kind=='q'?'퀴즈':'실습 미션';
+ const label=n.kind=='l'?`${n.n}강`:n.kind=='q'?'인프런 퀴즈':'실습 미션';
  $('next').innerHTML=`<span class="lab">다음 할 일</span>
   <div><span class="chip">섹션 ${s.i+1} · ${esc(s.t)}</span><span class="chip">${label}</span></div>
   <h2>${esc(n.t)}</h2>
   ${n.body?`<div class="mis">${esc(n.body)}</div>`:''}
   ${n.f.length?`<div class="files">${fileRows(n.f)}</div>`:''}
-  <div class="acts">${n.kind!='p'?`<a class="btn" href="${LINK}" target="_blank" rel="noopener">인프런 강의실 열기</a>`:''}${TPL[n.k]?`<button class="btn" data-tpl="${n.k}">실행기에서 풀기</button>`:''}<button class="btn y" data-done="${n.k}">완료 체크</button></div>`;
+  <div class="acts">${TPL[n.k]?`<button class="btn" data-tpl="${n.k}">실행기에서 풀기</button>`:''}<button class="btn y" data-done="${n.k}">완료 체크</button></div>`;
 }
 function rowHtml(x,nowK){
  const v=st[x.k]||{};const open=openRows.has(x.k);
- const tag=x.kind=='q'?'<span class="kind q">퀴즈</span>':x.kind=='p'?'<span class="kind p">실습</span>':'';
+ const tag=x.kind=='q'?'<span class="kind q">인프런</span>':x.kind=='p'?'<span class="kind p">실습</span>':'';
  return `<div class="row${v.done?' done':''}${open?' open':''}${x.k==nowK?' now':''}" data-k="${x.k}">
   <div class="rh"><button class="ck" data-toggle="${x.k}" aria-label="${esc(x.t)} 완료" aria-pressed="${!!v.done}"><b></b></button>
   <span class="num">${x.n}</span>
@@ -931,7 +972,7 @@ function renderList(){
   const open=openSecs.has(s.i);
   return `<details class="sec" data-s="${s.i}"${open?' open':''}><summary>
    <span class="sn${d==tot?' full':''}">${s.i+1}</span>
-   <div><h3>${esc(s.t)}</h3><div class="sm">${d}/${tot} 완료</div></div>
+   <div><h3>${esc(s.t)}</h3><div class="sm">${d}/${tot} 완료${qst[s.i]&&qst[s.i].best!=null&&QZ[s.i]?`<span class="qsc">개념 퀴즈 ${qst[s.i].best}/${QZ[s.i].length}</span>`:''}</div></div>
    <div class="mini"><i style="width:${d/tot*100}%"></i></div></summary>
    <div class="rows">${vis.map(x=>rowHtml(x,nowK)).join('')}</div></details>`;
  }).join('');
@@ -965,7 +1006,7 @@ loaded=true;
 $('status').textContent='이 기기에 자동 저장됨 · 다른 기기로 옮길 땐 아래 백업 사용';
 render();
 $('exp').addEventListener('click',()=>{
- const blob=new Blob([JSON.stringify({app:'py-progress',v:2,saved:today(),st,quiz:qst,code:$('code').value,stdin:$('stdin').value},null,1)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'py-progress',v:2,saved:today(),st,quiz:qst,files:(saveCode(),FS)},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='python-progress-'+today()+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
@@ -976,14 +1017,25 @@ $('imp').addEventListener('change',async e=>{
   const ok={};for(const k in data){if(byK[k]&&data[k]&&typeof data[k]=='object')ok[k]={done:!!data[k].done,at:String(data[k].at||''),memo:String(data[k].memo||'')}}
   st=ok;try{localStorage.setItem(LS,JSON.stringify(st))}catch(_){}
   if(o.quiz&&typeof o.quiz=='object'){qst=o.quiz;saveQ();if(view=='quiz')renderQuiz()}
-  if(typeof o.code=='string'){$('code').value=o.code;$('stdin').value=String(o.stdin||'');saveCode()}
+  if(o.files&&o.files.list&&typeof o.files.list=='object'){const L={};for(const id in o.files.list){const f=o.files.list[id];if(f&&typeof f=='object')L[String(id)]={n:String(f.n||id).slice(0,40),c:String(f.c||''),i:String(f.i||''),t:+f.t||Date.now()}}
+   if(!L.scratch)L.scratch={n:'연습장',c:'',i:'',t:Date.now()};FS={cur:'scratch',list:L};fsSave();loadEditor();renderFiles()}
+  else if(typeof o.code=='string'){FS.list.scratch.c=o.code;FS.list.scratch.i=String(o.stdin||'');FS.cur='scratch';fsSave();loadEditor();renderFiles()}
   openSecs.clear();{const n=nextItem();if(n)openSecs.add(n.s)}
   render();$('status').textContent='백업을 불러왔어요 ('+Object.keys(ok).length+'개 항목)';
  }catch(_){$('status').textContent='백업 파일을 읽지 못했어요'}
  e.target.value='';
 });
 
-if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('toastundo').addEventListener('click',()=>{if(!undoK)return;if(undoV)st[undoK]=undoV;else delete st[undoK];persist(undoK);render();undoK=null;$('toast').hidden=true});
+if('serviceWorker' in navigator&&location.protocol!='file:'){
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(had||self.crossOriginIsolated)return;
+  try{if(sessionStorage.getItem('coi-reload'))return;sessionStorage.setItem('coi-reload','1')}catch(e){return}
+  location.reload();
+ });
+}
 }
 </script>
 </body>
