@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>파이썬 진도 노트</title>
-<meta name="claude:search" content="온라인 파이썬 기초 강의의 진도를 관리하는 체크리스트 앱. 섹션별 강의, 퀴즈, 실습 미션을 체크하고 완료 날짜와 메모를 남기며, 각 강의에 맞는 예제 파일과 PDF 경로를 보여 준다. 파란색 헤더와 노란 진행 막대의 학습 플래너, 스터디 트래커.">
+<meta name="claude:search" content="온라인 파이썬 기초 강의의 진도를 관리하는 체크리스트 앱. 섹션별 강의, 퀴즈, 실습 미션을 체크하고 메모를 남기며, 섹션별 개념 퀴즈를 풀고 브라우저 안에서 파이썬 코드를 바로 실행할 수 있다. 파란색 헤더와 노란 진행 막대의 학습 플래너, 스터디 트래커.">
 <meta name="theme-color" content="#306998">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1720);--ink:light-dark(#14202b,#e6edf3);--mute:light-dark(#5b6b78,#93a4b3);--line:light-dark(#e3e8ed,#22313f);--blue:#306998;--hero:light-dark(#306998,#173a59);--yel:#ffd43b;--card:light-dark(#f5f8fb,#15212c);--ok:light-dark(#1f7a4d,#5fd39a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;margin:0}
 a{color:inherit}
@@ -43,7 +43,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
 .chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--card);color:var(--mute);margin-right:6px}
 .files{display:flex;flex-direction:column;gap:6px}
 .file{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px}
-.file code{flex:1;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.file code{flex:1;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,"Noto Sans KR",monospace}
 .file button{border:0;background:none;color:var(--blue);font-weight:700;font-size:13px;min-height:32px;padding:0 6px}
 :root[data-theme=dark] .file button{color:var(--yel)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .file button{color:var(--yel)}}
@@ -93,6 +93,48 @@ textarea{width:100%;min-height:80px;font:16px/1.5 inherit;padding:10px;border-ra
 .mis{font-size:15px;white-space:pre-line}
 .status{font-size:13px;color:var(--mute)}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+
+.tabs button{font-weight:500}
+body:not([data-view=list]) .next,body:not([data-view=list]) .secbars,body:not([data-view=list]) .banner{display:none}
+body:not([data-view=list]) header{padding:20px 0 22px}
+body:not([data-view=list]) .top{grid-template-columns:minmax(0,1fr)}
+body:not([data-view=list]) .sub,body:not([data-view=list]) .bar{display:none}
+body:not([data-view=list]) .pct{font-size:40px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.qc{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.qc h3{font-size:18px}
+.qc .acts{margin-top:6px}
+.score{font:700 28px "IBM Plex Sans KR";color:var(--blue)}
+:root[data-theme=dark] .score{color:var(--yel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score{color:var(--yel)}}
+.qbox{max-width:760px;display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:14px}
+.qbar{height:6px;background:var(--card);border-radius:4px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--yel)}
+.qq{font:700 22px/1.35 "IBM Plex Sans KR","Noto Sans KR",sans-serif}
+pre.qcode,.out{background:#13202c;color:#e6edf3;border-radius:10px;padding:14px 16px;font:14px/1.55 ui-monospace,Consolas,"Noto Sans KR",monospace;margin:0;overflow-x:auto}
+.ch{display:grid;gap:8px}
+.ch button{text-align:left;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);white-space:pre-wrap}
+.ch button.mono{font-family:ui-monospace,Consolas,"Noto Sans KR",monospace;font-size:15px}
+.ch button.right{border-color:var(--ok);background:light-dark(#e7f6ee,#12301f)}
+.ch button.wrong{border-color:#d0453a;background:light-dark(#fdeceb,#3a1714)}
+.ch button:disabled{cursor:default;opacity:1;color:var(--ink)}
+.ex{background:var(--card);border-radius:10px;padding:12px 14px;font-size:15px}
+.ex b{display:block;margin-bottom:2px}
+.rbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.rbar select{min-height:44px;font:inherit;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;max-width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rgrid label,.lab2{display:block;font-size:14px;color:var(--mute);font-weight:500;margin:0 0 6px}
+textarea.code{font:15px/1.55 ui-monospace,Consolas,"Noto Sans KR",monospace;min-height:340px;tab-size:4;white-space:pre;overflow:auto;background:light-dark(#fbfcfd,#0b131b)}
+textarea.code.small{min-height:90px;margin-bottom:0}
+.rgrid .col{display:flex;flex-direction:column;gap:12px}
+.out{min-height:340px;max-height:70vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.out .in{color:#ffd43b}
+.out .er{color:#ff8f86}
+.out .sys{color:#93a4b3}
+.foot{font-size:13px;color:var(--mute);margin-top:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -115,13 +157,38 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);fo
 </div>
 <main class="wrap">
  <div class="tools">
-  <h2>커리큘럼</h2>
-  <div class="seg" role="group" aria-label="보기">
+  <div class="seg tabs" role="group" aria-label="화면">
+   <button data-view="list" aria-pressed="true">커리큘럼</button>
+   <button data-view="quiz" aria-pressed="false">개념 퀴즈</button>
+   <button data-view="run" aria-pressed="false">파이썬 실행기</button>
+  </div>
+  <div class="seg" id="fseg" role="group" aria-label="보기" style="margin-left:auto">
    <button id="f-all" aria-pressed="true">전체</button>
    <button id="f-todo" aria-pressed="false">남은 것만</button>
   </div>
  </div>
  <div id="list"></div>
+ <section id="quizv" hidden></section>
+ <section id="runv" hidden>
+  <div class="rbar">
+   <select id="tpl" aria-label="예제 불러오기"><option value="">실습 시작 코드 불러오기…</option></select>
+   <button class="btn" id="run">실행</button>
+   <button class="btn g" id="stop" disabled>중지</button>
+   <button class="btn g" id="clr">출력 지우기</button>
+   <span class="status" id="pystat">처음 실행할 때 파이썬 엔진(약 10MB)을 내려받아요</span>
+  </div>
+  <div class="rgrid">
+   <div class="col">
+    <div><label for="code">코드</label><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="print('Hello, Python!')"></textarea></div>
+    <div><label for="stdin">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off"></textarea></div>
+   </div>
+   <div class="col">
+    <div><span class="lab2">출력</span><pre class="out" id="out"></pre></div>
+    <div class="tip" id="hint" hidden></div>
+   </div>
+  </div>
+  <p class="foot">Ctrl+Enter 실행 · Tab은 공백 4칸 · 무한 반복이면 중지 · 파일 쓰기(open, os, csv)는 브라우저 안의 가상 폴더에서만 되고 PC 파일은 건드리지 않아요 · 코드는 이 기기에 자동 저장돼요</p>
+ </section>
 </main>
 <footer class="wrap">
  예제 파일은 <code>C:\Users\JJW\python-study</code> 에 풀어 두었습니다. 경로 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으세요.<br>
@@ -179,6 +246,485 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const isDone=k=>!!(st[k]&&st[k].done);
 const $=id=>document.getElementById(id);
+// ===== 개념 퀴즈 =====
+const R=String.raw, OX=['O','X'];
+const QZ={
+2:[
+ {q:'출력 결과는?',code:R`print('010', '1234', '5678', sep='-')`,c:['010 1234 5678','010-1234-5678','0101234-5678','에러'],a:1,e:'sep는 값 사이에 넣을 문자를 정해요. 기본값은 공백 한 칸.'},
+ {q:'출력 결과는? (· 는 공백 한 칸)',code:R`print('{:>6}'.format('hi'))`,c:['hi····','····hi','··hi··','hi'],a:1,e:'> 는 오른쪽 정렬. 6칸 중 남는 4칸이 왼쪽 공백이 돼요.'},
+ {q:'출력 결과는?',code:R`print('%.2f' % 3.14159)`,c:['3.14159','3.1','3.14','3.142'],a:2,e:'.2f 는 소수점 아래 둘째 자리까지 표시해요.'},
+ {q:'변수 이름은 숫자로 시작할 수 있다.',c:OX,a:1,e:'1st = 3 은 SyntaxError. 문자나 _ 로 시작해야 해요.'},
+ {q:'출력 결과는?',code:R`x = y = 5
+y = 7
+print(x)`,c:['5','7','12','에러'],a:0,e:'y 에 새 값을 넣어도 x 는 여전히 5 를 가리켜요.'},
+ {q:'class 는 변수 이름으로 쓸 수 없다.',c:OX,a:0,e:'class, if, for 같은 예약어는 변수 이름으로 못 써요.'}
+],
+3:[
+ {q:'출력 결과는?',code:R`print(7 // 2, 7 % 2)`,c:['3.5 1','3 1','3 0','4 1'],a:1,e:'// 는 몫, % 는 나머지.'},
+ {q:'출력 결과는?',code:R`s = 'Nice Python'
+print(s[-6:])`,c:['Python',' Python','Nice P','nohtyP'],a:0,e:'-6 은 뒤에서 6번째 글자 P 부터 끝까지.'},
+ {q:'출력 결과는?',code:R`print('a,b,c'.split(','))`,c:["['a', 'b', 'c']","['a,b,c']","('a', 'b', 'c')",'abc'],a:0,e:'split 은 나눈 결과를 리스트로 돌려줘요.'},
+ {q:'튜플은 만든 뒤 값을 바꿀 수 있다.',c:OX,a:1,e:'튜플은 수정 불가. 바꿔야 하면 리스트를 쓰세요.'},
+ {q:'출력 결과는?',code:R`a = [1, 2, 3]
+a.append([4, 5])
+print(len(a))`,c:['3','4','5','에러'],a:1,e:'append 는 [4, 5] 를 통째로 하나의 원소로 넣어요. 하나씩 넣으려면 extend.'},
+ {q:'출력 결과는?',code:R`d = {'a': 1}
+print(d.get('b', 0))`,c:['None','0','에러(KeyError)','b'],a:1,e:'get 은 키가 없으면 두 번째 값(기본값)을 돌려줘요.'},
+ {q:'출력 결과는?',code:R`print(set([1, 1, 2, 3, 3]))`,c:['{1, 1, 2, 3, 3}','{1, 2, 3}','[1, 2, 3]','(1, 2, 3)'],a:1,e:'집합은 중복을 없애요.'},
+ {q:'출력 결과는?',code:R`a = [3, 1, 2]
+b = a
+b.sort()
+print(a)`,c:['[3, 1, 2]','[1, 2, 3]','None','에러'],a:1,e:'b = a 는 복사가 아니라 같은 리스트를 가리켜요. 복사하려면 a[:] 나 a.copy().'},
+ {q:'딕셔너리의 키로 리스트를 쓸 수 있다.',c:OX,a:1,e:'키는 바뀌지 않는 값(문자열, 숫자, 튜플)만 돼요.'}
+],
+4:[
+ {q:'출력 결과는?',code:R`n = 85
+if n >= 90:
+    print('A')
+elif n >= 80:
+    print('B')
+else:
+    print('C')`,c:['A','B','C','B C'],a:1,e:'위에서부터 처음 참이 되는 한 곳만 실행돼요.'},
+ {q:'출력 결과는?',code:R`print(bool([]), bool('0'))`,c:['False False','False True','True True','True False'],a:1,e:'빈 리스트는 거짓, 글자가 있는 문자열은 "0" 이라도 참.'},
+ {q:'출력 결과는?',code:R`for i in range(1, 10, 3):
+    print(i, end=' ')`,c:['1 4 7','1 4 7 10','1 2 3','0 3 6 9'],a:0,e:'range(시작, 끝, 간격). 끝 값 10 은 포함되지 않아요.'},
+ {q:'출력 결과는?',code:R`n = 0
+while n < 10:
+    n += 3
+    if n > 5:
+        break
+print(n)`,c:['3','6','9','12'],a:1,e:'3 → 6 에서 n > 5 가 되어 break.'},
+ {q:'출력 결과는?',code:R`for i in range(5):
+    if i % 2 == 0:
+        continue
+    print(i, end=' ')`,c:['0 2 4','1 3','1 3 5','0 1 2 3 4'],a:1,e:'continue 는 아래를 건너뛰고 다음 반복으로 가요. 짝수는 출력 안 됨.'},
+ {q:'for ~ else 의 else 는 break 없이 반복이 끝났을 때 실행된다.',c:OX,a:0,e:'break 로 빠져나가면 else 는 실행되지 않아요.'},
+ {q:'출력 결과는?',code:R`print('a' in {'a': 1, 'b': 2})`,c:['True','False','1','에러'],a:0,e:'딕셔너리에 in 을 쓰면 키를 검사해요.'}
+],
+5:[
+ {q:'출력 결과는?',code:R`def f(x, y=10):
+    return x + y
+print(f(5))`,c:['5','10','15','에러'],a:2,e:'y 를 안 넘기면 기본값 10 이 쓰여요.'},
+ {q:'출력 결과는?',code:R`def g():
+    print('hi')
+r = g()
+print(r)`,c:['hi','hi\nNone','None','에러'],a:1,e:'return 이 없는 함수는 None 을 돌려줘요.'},
+ {q:'출력 결과는?',code:R`def h(*args):
+    return len(args)
+print(h(1, 2, 3))`,c:['1','3','6','에러'],a:1,e:'*args 는 여러 값을 튜플 하나로 받아요.'},
+ {q:'input() 으로 받은 값은 숫자를 입력해도 문자열이다.',c:OX,a:0,e:'숫자로 쓰려면 int(input()) 처럼 바꿔야 해요.'},
+ {q:'출력 결과는?',code:R`sq = lambda x: x * x
+print(sq(4))`,c:['8','16','x * x','에러'],a:1,e:'lambda 는 한 줄짜리 이름 없는 함수예요.'},
+ {q:'출력 결과는?',code:R`def k(**kw):
+    return list(kw)
+print(k(a=1, b=2))`,c:["['a', 'b']",'[1, 2]',"{'a': 1, 'b': 2}",'에러'],a:0,e:'**kw 는 딕셔너리로 받고, list(딕셔너리) 는 키 목록이에요.'}
+],
+6:[
+ {q:'출력 결과는?',code:R`class Dog:
+    def __init__(self, name):
+        self.name = name
+
+d = Dog('mikky')
+print(d.name)`,c:['Dog','mikky','name','에러'],a:1,e:'__init__ 은 인스턴스를 만들 때 자동으로 실행돼요.'},
+ {q:'메서드의 첫 번째 매개변수 self 는 인스턴스 자기 자신을 가리킨다.',c:OX,a:0,e:'d.bark() 를 부르면 self 자리에 d 가 들어가요.'},
+ {q:'출력 결과는?',code:R`class C:
+    count = 0
+    def __init__(self):
+        C.count += 1
+
+a = C()
+b = C()
+print(C.count)`,c:['0','1','2','에러'],a:2,e:'클래스 변수는 모든 인스턴스가 함께 써요.'},
+ {q:'if __name__ == "__main__": 아래 코드는 다른 파일에서 import 할 때도 실행된다.',c:OX,a:1,e:'직접 실행할 때만 실행돼요. 모듈 테스트 코드를 넣는 자리예요.'},
+ {q:'출력 결과는?',code:R`class A:
+    def hi(self):
+        return 'A'
+
+class B(A):
+    pass
+
+print(B().hi())`,c:['A','B','None','에러'],a:0,e:'B 는 A 를 상속해서 hi 를 그대로 쓸 수 있어요.'}
+],
+7:[
+ {q:'어떤 예외가 날까?',code:R`x = [1, 2, 3]
+print(x[5])`,c:['KeyError','IndexError','ValueError','TypeError'],a:1,e:'리스트 범위를 벗어난 위치예요.'},
+ {q:'어떤 예외가 날까?',code:R`d = {'a': 1}
+print(d['b'])`,c:['KeyError','IndexError','NameError','None 출력'],a:0,e:'없는 키를 [] 로 꺼내면 KeyError. get() 은 None.'},
+ {q:'어떤 예외가 날까?',code:R`int('abc')`,c:['TypeError','ValueError','SyntaxError','NameError'],a:1,e:'자료형(문자열)은 맞지만 값을 숫자로 바꿀 수 없어서 ValueError.'},
+ {q:'출력 결과는?',code:R`try:
+    x = 1 / 0
+except ZeroDivisionError:
+    print('A', end='')
+else:
+    print('B', end='')
+finally:
+    print('C', end='')`,c:['A','AC','BC','ABC'],a:1,e:'예외가 나서 except, 그리고 finally 는 항상 실행.'},
+ {q:'finally 블록은 예외가 없어도 실행된다.',c:OX,a:0,e:'예외가 있든 없든 항상 실행돼요. 파일 닫기 같은 정리 작업에 써요.'}
+],
+8:[
+ {q:'출력 결과는?',code:R`print(sum([1, 2, 3]), max('python'))`,c:['6 y','6 t','3 y','6 p'],a:0,e:'max 는 문자열에서 가장 뒤 순서의 글자를 골라요(y).'},
+ {q:'출력 결과는?',code:R`print(list(enumerate(['a', 'b'])))`,c:["[(0, 'a'), (1, 'b')]","[(1, 'a'), (2, 'b')]","['a', 'b']","{0: 'a', 1: 'b'}"],a:0,e:'enumerate 는 (번호, 값) 쌍을 0 부터 만들어요.'},
+ {q:'출력 결과는?',code:R`print(sorted([3, 1, 2], reverse=True))`,c:['[1, 2, 3]','[3, 2, 1]','[2, 1, 3]','None'],a:1,e:'reverse=True 는 내림차순. sorted 는 새 리스트를 돌려줘요.'},
+ {q:'출력 결과는?',code:R`print(list(zip([1, 2], [3, 4])))`,c:['[1, 2, 3, 4]','[(1, 3), (2, 4)]','[(1, 2), (3, 4)]','[4, 6]'],a:1,e:'zip 은 같은 위치끼리 묶어요.'},
+ {q:'random.randint(1, 6) 이 돌려줄 수 있는 값은?',c:['0 ~ 5','1 ~ 5','1 ~ 6','0 ~ 6'],a:2,e:'randint 는 양 끝을 모두 포함해요. range 와 다른 점!'},
+ {q:'time.sleep(1) 은 프로그램을 1초 멈춘다.',c:OX,a:0,e:'숫자는 초 단위예요. 0.5 도 돼요.'}
+],
+9:[
+ {q:'파일의 기존 내용 끝에 덧붙여 쓰는 모드는?',c:["'r'","'w'","'a'","'b'"],a:2,e:"'w' 는 기존 내용을 지우고 새로 써요. 덧붙이기는 'a'(append)."},
+ {q:'with open(...) as f: 블록을 벗어나면 파일이 자동으로 닫힌다.',c:OX,a:0,e:'그래서 close() 를 잊을 걱정이 없어요.'},
+ {q:'f.readlines() 가 돌려주는 값의 자료형은?',c:['문자열','리스트','딕셔너리','튜플'],a:1,e:'한 줄씩 담은 리스트예요. 줄 끝의 \\n 도 들어 있어요.'},
+ {q:'출력 결과는?',code:R`with open('t.txt', 'w') as f:
+    f.write('hi\n')
+    f.write('py\n')
+
+with open('t.txt') as f:
+    print(len(f.readlines()))`,c:['1','2','3','5'],a:1,e:'줄이 두 개라서 리스트 길이는 2.'},
+ {q:'csv.DictReader 로 읽으면 각 행은 어떤 모양일까?',c:['리스트','딕셔너리','문자열','튜플'],a:1,e:'첫 줄(헤더)을 키로 쓰는 딕셔너리예요.'}
+],
+10:[
+ {q:'출력 결과는?',code:R`guesses = 'ab'
+print('a' in guesses)`,c:['True','False','1','에러'],a:0,e:'문자열에도 in 으로 글자가 있는지 확인할 수 있어요.'},
+ {q:'출력 결과는?',code:R`word = 'cat'
+guesses = 'ta'
+result = ''
+for c in word:
+    if c in guesses:
+        result += c
+    else:
+        result += '_'
+print(result)`,c:['cat','_at','c__','__t'],a:1,e:'맞힌 글자만 보이고 나머지는 _ 로 표시돼요. 행맨의 핵심 로직!'},
+ {q:'random.choice(리스트) 는 리스트에서 무작위로 하나를 고른다.',c:OX,a:0,e:'행맨에서 정답 단어를 고를 때 쓰기 좋아요.'}
+]
+};
+const QS='py-quiz-v1';
+let qst={};try{qst=JSON.parse(localStorage.getItem(QS)||'{}')}catch(e){}
+const saveQ=()=>{try{localStorage.setItem(QS,JSON.stringify(qst))}catch(e){}};
+let qz=null; // {s, list, i, picked, right, wrong}
+const QBTN=c=>c.length<=2||/^[\[\{\('0-9\-]|·|\n/.test(c);
+
+function renderQuiz(){
+ const v=$('quizv');
+ if(!qz){
+  v.innerHTML=`<p class="sm" style="margin:0 0 14px">강의를 들은 뒤 섹션별로 확인해 보세요. 코드 문제는 실행기에서 직접 돌려 볼 수 있어요.</p><div class="qgrid">`+
+  Object.keys(QZ).map(Number).map(si=>{const r=qst[si]||{};const n=QZ[si].length;const w=(r.wrong||[]).length;
+   return `<div class="qc"><span class="sm">섹션 ${si+1}</span><h3>${esc(S[si].t)}</h3>
+   <div>${r.best!=null?`<span class="score">${r.best}/${n}</span> <span class="sm">최고 점수 · ${esc(r.at||'')}</span>`:`<span class="sm">${n}문제 · 아직 안 풀었어요</span>`}</div>
+   <div class="acts"><button class="btn" data-qs="${si}">${r.best!=null?'다시 풀기':'풀기'}</button>${w?`<button class="btn g" data-qw="${si}">틀린 ${w}개만</button>`:''}</div></div>`}).join('')+`</div>`;
+  return;
+ }
+ const Q=QZ[qz.s];
+ if(qz.i>=qz.list.length){
+  const n=qz.list.length;
+  v.innerHTML=`<div class="qbox"><div class="qhead"><span>섹션 ${qz.s+1} · ${esc(S[qz.s].t)}</span></div>
+  <div><span class="score" style="font-size:52px">${qz.right}/${n}</span></div>
+  <p>${qz.right==n?'전부 맞혔어요! 다음 섹션으로 가도 좋아요.':'틀린 문제는 해설을 다시 보고, 코드 문제는 실행기에서 직접 돌려 보세요.'}</p>
+  ${qz.wrong.map(k=>{const q=Q[k];return `<div class="ex"><b>${esc(q.q)}</b>${q.code?`<pre class="qcode">${esc(q.code)}</pre>`:''}<div style="margin-top:6px">정답: <b style="display:inline">${esc(q.c[q.a])}</b> · ${esc(q.e)}</div></div>`}).join('')}
+  <div class="acts"><button class="btn" data-qs="${qz.s}">처음부터 다시</button><button class="btn g" id="qback">퀴즈 목록</button></div></div>`;
+  return;
+ }
+ const k=qz.list[qz.i],q=Q[k],picked=qz.picked;
+ const mono=q.code||q.c.some(c=>/[\[\{'·]/.test(c));
+ v.innerHTML=`<div class="qbox">
+  <div class="qhead"><span>섹션 ${qz.s+1} · ${esc(S[qz.s].t)}</span><span>${qz.i+1} / ${qz.list.length} · 맞힌 개수 ${qz.right}</span></div>
+  <div class="qbar"><i style="width:${qz.i/qz.list.length*100}%"></i></div>
+  <div class="qq">${esc(q.q)}</div>
+  ${q.code?`<pre class="qcode">${esc(q.code)}</pre>`:''}
+  <div class="ch">${q.c.map((c,ci)=>`<button data-qa="${ci}" class="${mono?'mono':''}${picked!=null?(ci==q.a?' right':ci==picked?' wrong':''):''}"${picked!=null?' disabled':''}>${esc(c)}</button>`).join('')}</div>
+  ${picked!=null?`<div class="ex"><b>${picked==q.a?'정답!':'아쉬워요. 정답은 '+esc(q.c[q.a])}</b>${esc(q.e)}</div>
+  <div class="acts"><button class="btn y" id="qnext">${qz.i+1<qz.list.length?'다음 문제':'결과 보기'}</button>${q.code?`<button class="btn g" data-try="${qz.s}:${k}">실행기에서 해 보기</button>`:''}</div>`:''}
+  <div><button class="btn g" id="qback">그만하고 목록으로</button></div></div>`;
+ const f=v.querySelector(picked!=null?'#qnext':'.ch button');if(f)f.focus({preventScroll:true});
+}
+function startQuiz(si,onlyWrong){
+ const all=QZ[si].map((_,i)=>i);
+ const list=onlyWrong?((qst[si]||{}).wrong||[]).filter(i=>i<all.length):all;
+ qz={s:si,list:list.length?list:all,i:0,picked:null,right:0,wrong:[],full:!onlyWrong||!list.length};renderQuiz();
+ $('quizv').scrollIntoView({block:'start'});
+}
+function answer(ci){
+ if(!qz||qz.picked!=null)return;const q=QZ[qz.s][qz.list[qz.i]];
+ qz.picked=ci;if(ci==q.a)qz.right++;else qz.wrong.push(qz.list[qz.i]);
+ if(qz.i+1>=qz.list.length){
+  const r=qst[qz.s]||{};
+  if(qz.full){r.best=Math.max(r.best||0,qz.right);r.last=qz.right;r.wrong=qz.wrong.slice()}
+  else{r.wrong=(r.wrong||[]).filter(i=>qz.wrong.includes(i));if(r.best==null)r.best=0}
+  r.at=today();qst[qz.s]=r;saveQ();
+ }
+ renderQuiz();
+}
+
+// ===== 파이썬 실행기 =====
+const TPL={
+ P3:{n:'섹션 3 실습 · 자기소개 카드',c:R`# 섹션 3 실습: 자기소개 카드
+name = '홍길동'
+age = 20
+game = '메이플스토리'
+
+print('=' * 24)
+print('{:<8}{:>14}'.format('name', name))
+# 나이(age)와 게임(game)도 같은 방식으로 줄 맞춰 출력해 보세요
+
+print('=' * 24)
+`},
+ P4:{n:'섹션 4 실습 · 파일 정리기 1단계',c:R`# 섹션 4 실습: 파일 정리기 1단계
+# ___ 부분을 채워서 실행해 보세요
+categories = {
+    '.jpg': '이미지',
+    '.png': '이미지',
+    '.pdf': '문서',
+    '.txt': '문서',
+    '.mp4': '영상',
+}
+
+files = ['cat.jpg', 'report.pdf', 'memo.txt', 'movie.mp4', 'setup.exe', 'dog.png']
+
+result = {}
+for name in files:
+    ext = ___        # 힌트: name에서 마지막 '.' 뒤를 꺼내기 (rsplit)
+    folder = ___     # 힌트: 딕셔너리에 없으면 '기타' (dict.get)
+    if folder not in result:
+        result[folder] = []
+    result[folder].append(name)
+
+print(result)
+# 목표: {'이미지': ['cat.jpg', 'dog.png'], '문서': [...], '영상': [...], '기타': ['setup.exe']}
+`},
+ P5:{n:'섹션 5 실습 · 숫자 맞추기 게임',i:'50\n25\n75\n60\n40\n90\n10',c:R`# 섹션 5 실습: 숫자 맞추기 게임
+# 오른쪽 아래 'input() 값' 칸의 숫자들이 차례로 입력돼요
+import random
+
+answer = random.randint(1, 100)
+tries = 0
+
+while True:
+    guess = int(input('숫자를 입력하세요: '))
+    tries += 1
+    # 여기에 if / elif / else 로
+    # '더 크게', '더 작게', '정답! N번 만에 맞혔어요' 를 출력하고
+    # 정답이면 break 하세요
+`},
+ P6:{n:'섹션 6 실습 · 정리기를 함수로',i:'photo.png\nnote.txt\ngame.exe',c:R`# 섹션 6 실습: 파일 정리기를 함수로
+categories = {'.jpg': '이미지', '.png': '이미지', '.pdf': '문서', '.txt': '문서', '.mp4': '영상'}
+
+def classify(files, categories):
+    result = {}
+    # 섹션 4 실습 코드를 여기로 옮기고 result 를 return 하세요
+    return result
+
+files = []
+for _ in range(3):
+    files.append(input('파일 이름: '))
+
+print(classify(files, categories))
+`},
+ P7:{n:'섹션 7 실습 · 영어 단어장 클래스',i:'사과\n뱀',c:R`# 섹션 7 실습: 영어 단어장 클래스
+class WordBook:
+    def __init__(self):
+        self.words = {}
+
+    def add(self, word, meaning):
+        pass  # self.words 딕셔너리에 저장하세요
+
+    def quiz(self):
+        score = 0
+        # 단어를 하나씩 보여 주고 input() 으로 뜻을 받아 채점하세요
+        print('점수:', score)
+
+book = WordBook()
+book.add('apple', '사과')
+book.add('python', '비단뱀')
+book.quiz()
+`},
+ P8:{n:'섹션 8 실습 · 예외 처리 넣기',i:'abc\n50\n',c:R`# 섹션 8 실습: 문자를 넣어도 꺼지지 않게
+while True:
+    text = input('숫자를 입력하세요: ')
+    # try / except ValueError 로 감싸서
+    # 숫자가 아니면 '숫자만 입력하세요' 를 출력하고 다시 묻도록 바꿔 보세요
+    n = int(text)
+    print(n, '을(를) 입력했어요')
+    break
+`},
+ P9:{n:'섹션 9 실습 · 정리기 2~3단계 (os, shutil)',c:R`# 섹션 9 실습: 진짜로 파일 옮기기
+# 이 실행기 안의 가상 폴더에서만 동작하니 안심하고 연습하세요
+import os, shutil
+
+os.makedirs('test', exist_ok=True)
+for name in ['cat.jpg', 'memo.txt', 'movie.mp4', 'setup.exe']:
+    open('test/' + name, 'w').close()
+
+print('정리 전:', os.listdir('test'))
+
+categories = {'.jpg': '이미지', '.png': '이미지', '.txt': '문서', '.mp4': '영상'}
+# 1) os.listdir('test') 로 파일을 하나씩 꺼내서
+# 2) os.makedirs('test/' + 폴더, exist_ok=True) 로 폴더를 만들고
+# 3) shutil.move('test/' + 파일, 'test/' + 폴더) 로 옮기세요
+
+print('정리 후:', os.listdir('test'))
+`},
+ P10:{n:'섹션 10 실습 · 용돈 기록장 CSV',c:R`# 섹션 10 실습: 용돈 기록장
+import csv
+
+with open('money.csv', 'w', newline='') as f:
+    w = csv.writer(f)
+    w.writerow(['날짜', '항목', '금액'])
+    w.writerow(['2026-12-16', '간식', 3000])
+    w.writerow(['2026-12-16', '교통', 1500])
+    w.writerow(['2026-12-17', '간식', 2000])
+
+total = {}
+with open('money.csv') as f:
+    reader = csv.DictReader(f)
+    for row in reader:
+        pass  # total[row['항목']] 에 int(row['금액']) 을 더하세요 (dict.get 활용)
+
+print(total)
+# 목표: {'간식': 5000, '교통': 1500}
+`},
+ P11:{n:'섹션 11 실습 · 나만의 행맨',i:'a\ne\np\nm\nl\nr\nc\nn',c:R`# 섹션 11 실습: 나만의 행맨
+import random
+
+words = ['maple', 'arcane', 'python']
+word = random.choice(words)
+guesses = ''
+turns = 7
+
+while turns > 0:
+    shown = ''
+    for c in word:
+        shown += c if c in guesses else '_'
+    print(shown)
+    if '_' not in shown:
+        print('성공!')
+        break
+
+    guess = input('글자: ')
+    # 과제 1: 이미 입력한 글자면 경고하고 continue
+    guesses += guess
+    if guess not in word:
+        turns -= 1
+        print('틀렸어요. 남은 기회', turns)
+else:
+    print('실패! 정답은', word)
+`}
+};
+{const sel=$('tpl');Object.entries(TPL).forEach(([k,t])=>{const o=document.createElement('option');o.value=k;o.textContent=t.n;sel.append(o)})}
+const CK='py-run-code';
+try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){$('code').value=c.code||'';$('stdin').value=c.stdin||''}}catch(e){}
+let ct=null;
+function saveCode(){try{localStorage.setItem(CK,JSON.stringify({code:$('code').value,stdin:$('stdin').value}))}catch(e){}}
+['code','stdin'].forEach(id=>$(id).addEventListener('input',()=>{clearTimeout(ct);ct=setTimeout(saveCode,500)}));
+function loadCode(code,stdin){
+ const cur=$('code').value.trim();
+ if(cur&&cur!==code.trim()&&!confirm('지금 코드를 지우고 불러올까요?'))return false;
+ $('code').value=code;$('stdin').value=stdin||'';saveCode();out.textContent='';$('hint').hidden=true;setView('run');$('code').focus();return true;
+}
+$('tpl').addEventListener('change',e=>{const t=TPL[e.target.value];e.target.value='';if(t)loadCode(t.c,t.i)});
+$('code').addEventListener('keydown',e=>{
+ const ta=e.target;
+ if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCode();return}
+ if(e.key=='Tab'&&!e.shiftKey){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('    ',a,b,'end');ta.dispatchEvent(new Event('input'))}
+ if(e.key=='Enter'&&!e.ctrlKey){const a=ta.selectionStart,line=ta.value.slice(0,a).split('\n').pop();let ind=line.match(/^ */)[0];if(/:\s*$/.test(line))ind+='    ';if(ind){e.preventDefault();ta.setRangeText('\n'+ind,a,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}}
+});
+
+const PYV='0.28.3';
+const WSRC=`importScripts('https://cdn.jsdelivr.net/pyodide/v${PYV}/full/pyodide.js');
+let py=null;
+const ready=loadPyodide().then(p=>{py=p;postMessage({t:'ready'})}).catch(e=>postMessage({t:'fail',m:String(e)}));
+let buf='';const dec=new TextDecoder(),dec2=new TextDecoder();
+function flush(){if(buf){postMessage({t:'out',m:buf});buf=''}}
+onmessage=async e=>{
+ await ready;if(!py)return;
+ const lines=e.data.stdin===''?[]:e.data.stdin.split('\\n');let i=0;
+ py.setStdout({write:b=>{buf+=dec.decode(b,{stream:true});if(buf.length>4000)flush();return b.length}});
+ py.setStderr({write:b=>{flush();postMessage({t:'err',m:dec2.decode(b,{stream:true})});return b.length}});
+ py.setStdin({stdin:()=>{flush();if(i<lines.length){const v=lines[i++];postMessage({t:'in',m:v+'\\n'});return v}postMessage({t:'eof'});return null}});
+ const g=py.globals.get('dict')();
+ try{await py.runPythonAsync(e.data.code,{globals:g,filename:'main.py'});flush();postMessage({t:'done'})}
+ catch(err){flush();postMessage({t:'error',m:String(err&&err.message||err)})}
+ finally{try{g.destroy()}catch(_){}}
+};`;
+const HINT={
+ NameError:'정의되지 않은 이름을 썼어요. 변수 이름 오타, 따옴표 빠진 문자열, 값을 넣기 전에 쓴 건 아닌지 보세요.',
+ SyntaxError:'문법 오류예요. 괄호와 따옴표 짝, if/for/def 줄 끝의 콜론(:)을 확인하세요.',
+ IndentationError:'들여쓰기가 맞지 않아요. if/for/def 아래 줄은 공백 4칸씩 들여 쓰세요.',
+ TypeError:'자료형이 맞지 않는 연산이에요. 예: 문자열 + 숫자는 안 되니 str()이나 int()로 바꿔 주세요.',
+ IndexError:'리스트 범위를 벗어난 위치를 꺼냈어요. len()으로 길이를 확인해 보세요.',
+ KeyError:'딕셔너리에 없는 키예요. dict.get(키, 기본값)을 써 보세요.',
+ ValueError:'값의 형태가 맞지 않아요. 예: int("abc")는 숫자로 바꿀 수 없어요.',
+ ZeroDivisionError:'0으로 나눴어요.',
+ AttributeError:'그 값에는 없는 메서드나 속성이에요. 철자와 자료형을 확인하세요.',
+ EOFError:'input()이 읽을 값이 없어요. "input() 값" 칸에 input() 횟수만큼 한 줄씩 채워 주세요.',
+ ModuleNotFoundError:'브라우저 실행기에 없는 모듈이에요. 표준 모듈 대부분은 되지만 외부 패키지는 안 될 수 있어요.',
+ FileNotFoundError:'파일이 없어요. 실행기 안의 가상 폴더에는 PC 파일이 없으니, 먼저 open(..., "w")로 만들어서 연습하세요.',
+ UnboundLocalError:'함수 안에서 값을 넣기 전에 그 변수를 썼어요.',
+ RecursionError:'함수가 자기 자신을 끝없이 부르고 있어요. 멈추는 조건을 확인하세요.'
+};
+let wk=null,wkReady=false,running=false,pending=null,sawEOF=false,lt=null;
+const out=$('out');
+function outAdd(t,cls){if(out.textContent.length>200000){if(!out.dataset.full){out.dataset.full=1;const s=document.createElement('span');s.className='sys';s.textContent='\n[출력이 너무 많아 생략해요]\n';out.append(s)}return}
+ const s=document.createElement('span');if(cls)s.className=cls;s.textContent=t;out.append(s);out.scrollTop=out.scrollHeight}
+const pyst=t=>{$('pystat').textContent=t};
+function setRun(on){running=on;$('run').disabled=on;$('stop').disabled=!on}
+function mkWorker(){
+ wk=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));wkReady=false;
+ const t0=Date.now();clearInterval(lt);pyst('파이썬 엔진 불러오는 중…');
+ lt=setInterval(()=>{if(!wkReady)pyst('파이썬 엔진 불러오는 중… '+Math.round((Date.now()-t0)/1000)+'초')},1000);
+ wk.onmessage=e=>{const d=e.data;
+  if(d.t=='ready'){wkReady=true;clearInterval(lt);pyst('준비됨 · '+((Date.now()-t0)/1000).toFixed(1)+'초 걸림');if(pending){wk.postMessage(pending);pending=null}}
+  else if(d.t=='fail'){clearInterval(lt);pyst('엔진을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 실행하세요.');wk.terminate();wk=null;setRun(false)}
+  else if(d.t=='out')outAdd(d.m);
+  else if(d.t=='in')outAdd(d.m,'in');
+  else if(d.t=='err')outAdd(d.m,'er');
+  else if(d.t=='eof')sawEOF=true;
+  else if(d.t=='done'){outAdd('\n[실행 끝]\n','sys');setRun(false)}
+  else if(d.t=='error'){
+   let lines=d.m.split('\n');const i=lines.findIndex(l=>l.includes('File "main.py"'));
+   if(i>=0)lines=['Traceback (most recent call last):',...lines.slice(i)];
+   const msg=lines.join('\n').trim();outAdd('\n'+msg+'\n','er');
+   const last=lines.filter(l=>l.trim()).pop()||'';const m=last.match(/^(\w+)/);const ty=m&&m[1];
+   if(ty&&HINT[ty]){$('hint').hidden=false;$('hint').textContent=ty+': '+HINT[ty]}
+   setRun(false);
+  }
+ };
+ wk.onerror=()=>{clearInterval(lt);pyst('실행기 오류가 났어요. 다시 실행해 보세요.');try{wk.terminate()}catch(_){}wk=null;setRun(false)};
+}
+function runCode(){
+ if(running)return;
+ out.textContent='';delete out.dataset.full;$('hint').hidden=true;sawEOF=false;
+ const msg={code:$('code').value,stdin:$('stdin').value};saveCode();
+ setRun(true);
+ if(!wk)mkWorker();
+ if(wkReady)wk.postMessage(msg);else pending=msg;
+}
+$('run').addEventListener('click',runCode);
+$('stop').addEventListener('click',()=>{if(!running)return;try{wk.terminate()}catch(_){}wk=null;wkReady=false;pending=null;clearInterval(lt);outAdd('\n[중지했어요]\n','sys');pyst('중지됨 · 다음 실행 때 엔진을 다시 불러와요');setRun(false)});
+$('clr').addEventListener('click',()=>{out.textContent='';$('hint').hidden=true});
+
+// ===== 화면 전환 =====
+let view='list';
+function setView(v){
+ view=['list','quiz','run'].includes(v)?v:'list';
+ document.body.dataset.view=view;
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==view));
+ $('list').hidden=view!='list';$('fseg').hidden=view!='list';
+ $('quizv').hidden=view!='quiz';$('runv').hidden=view!='run';
+ if(view=='quiz')renderQuiz();
+ const h=view=='list'?'':'#'+view;if(location.hash!==h)history.replaceState(null,'',h||location.pathname);
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-view],[data-qs],[data-qw],[data-qa],#qnext,#qback,[data-try],[data-tpl]');if(!t)return;
+ if(t.dataset.view)setView(t.dataset.view);
+ else if(t.dataset.qs!=null)startQuiz(+t.dataset.qs,false);
+ else if(t.dataset.qw!=null)startQuiz(+t.dataset.qw,true);
+ else if(t.dataset.qa!=null)answer(+t.dataset.qa);
+ else if(t.id=='qnext'){qz.i++;qz.picked=null;renderQuiz()}
+ else if(t.id=='qback'){qz=null;renderQuiz()}
+ else if(t.dataset.try){const [si,k]=t.dataset.try.split(':').map(Number);loadCode(QZ[si][k].code+'\n','')}
+ else if(t.dataset.tpl){const x=TPL[t.dataset.tpl];if(x)loadCode(x.c,x.i)}
+});
+window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+setView(location.hash.slice(1));
+
 
 function persist(k){
  try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
@@ -210,7 +756,7 @@ function renderHero(){
   <h2>${esc(n.t)}</h2>
   ${n.body?`<div class="mis">${esc(n.body)}</div>`:''}
   ${n.f.length?`<div class="files">${fileRows(n.f)}</div>`:''}
-  <div class="acts">${n.kind!='p'?`<a class="btn" href="${LINK}" target="_blank" rel="noopener">인프런 강의실 열기</a>`:''}<button class="btn y" data-done="${n.k}">완료 체크</button></div>`;
+  <div class="acts">${n.kind!='p'?`<a class="btn" href="${LINK}" target="_blank" rel="noopener">인프런 강의실 열기</a>`:''}${TPL[n.k]?`<button class="btn" data-tpl="${n.k}">실행기에서 풀기</button>`:''}<button class="btn y" data-done="${n.k}">완료 체크</button></div>`;
 }
 function rowHtml(x,nowK){
  const v=st[x.k]||{};const open=openRows.has(x.k);
@@ -220,7 +766,7 @@ function rowHtml(x,nowK){
   <span class="num">${x.n}</span>
   <button class="tt" data-open="${x.k}" aria-expanded="${open}">${tag}${esc(x.t)}</button>
   <span class="dt">${v.at?esc(v.at.slice(5).replace('-','/')):''}</span></div>
-  ${open?`<div class="body">${x.body?`<div class="mis">${esc(x.body)}</div>`:''}${x.f.length?`<div class="files">${fileRows(x.f)}</div>`:''}
+  ${open?`<div class="body">${x.body?`<div class="mis">${esc(x.body)}</div>`:''}${TPL[x.k]?`<div><button class="btn g" data-tpl="${x.k}">실행기에서 풀기</button></div>`:''}${x.f.length?`<div class="files">${fileRows(x.f)}</div>`:''}
   <textarea data-memo="${x.k}" placeholder="메모: 헷갈린 점, 질문, 실습 결과…">${esc(v.memo||'')}</textarea></div>`:''}
  </div>`;
 }
@@ -274,7 +820,7 @@ loaded=true;
 $('status').textContent='이 기기에 자동 저장됨 · 다른 기기로 옮길 땐 아래 백업 사용';
 render();
 $('exp').addEventListener('click',()=>{
- const blob=new Blob([JSON.stringify({app:'py-progress',v:1,saved:today(),st},null,1)],{type:'application/json'});
+ const blob=new Blob([JSON.stringify({app:'py-progress',v:2,saved:today(),st,quiz:qst,code:$('code').value,stdin:$('stdin').value},null,1)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='python-progress-'+today()+'.json';
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 });
@@ -284,11 +830,14 @@ $('imp').addEventListener('change',async e=>{
   if(typeof data!=='object')throw 0;
   const ok={};for(const k in data){if(byK[k]&&data[k]&&typeof data[k]=='object')ok[k]={done:!!data[k].done,at:String(data[k].at||''),memo:String(data[k].memo||'')}}
   st=ok;try{localStorage.setItem(LS,JSON.stringify(st))}catch(_){}
+  if(o.quiz&&typeof o.quiz=='object'){qst=o.quiz;saveQ();if(view=='quiz')renderQuiz()}
+  if(typeof o.code=='string'){$('code').value=o.code;$('stdin').value=String(o.stdin||'');saveCode()}
   openSecs.clear();{const n=nextItem();if(n)openSecs.add(n.s)}
   render();$('status').textContent='백업을 불러왔어요 ('+Object.keys(ok).length+'개 항목)';
  }catch(_){$('status').textContent='백업 파일을 읽지 못했어요'}
  e.target.value='';
 });
+
 if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
