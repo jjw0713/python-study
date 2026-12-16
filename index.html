@@ -964,7 +964,7 @@ let view='list';
 function setView(v){
  view=['list','quiz','run'].includes(v)?v:'list';
  document.body.dataset.view=view;
- document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==view));
+ document.querySelectorAll('[data-view]:not(body)').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view==view));
  $('list').hidden=view!='list';$('fseg').hidden=view!='list';$('xall').hidden=view!='list';
  $('quizv').hidden=view!='quiz';$('runv').hidden=view!='run';
  if(view=='quiz')renderQuiz();
@@ -972,7 +972,7 @@ function setView(v){
  const h=view=='list'?'':'#'+view;if(location.hash!==h)history.replaceState(null,'',h||location.pathname);
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-view],[data-qs],[data-qw],[data-qa],#qnext,#qback,[data-try],[data-tpl]');if(!t)return;
+ const t=e.target.closest('[data-view]:not(body),[data-qs],[data-qw],[data-qa],#qnext,#qback,[data-try],[data-tpl]');if(!t)return;
  if(t.dataset.view){setView(t.dataset.view);const m=document.querySelector('main'),top=m.getBoundingClientRect().top+scrollY-8;if(matchMedia('(max-width:700px)').matches||scrollY>top)scrollTo(0,top)}
  else if(t.dataset.qs!=null)startQuiz(+t.dataset.qs,false);
  else if(t.dataset.qw!=null)startQuiz(+t.dataset.qw,true);
