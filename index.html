@@ -128,6 +128,14 @@ textarea.code.small{min-height:90px;margin-bottom:0}
 .out .er{color:#ff8f86}
 .out .sys{color:#93a4b3}
 .foot{font-size:13px;color:var(--mute);margin-top:12px}
+.kbar{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.krow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.krow::-webkit-scrollbar{display:none}
+.krow button{flex:none;min-width:44px;height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px ui-monospace,Consolas,"Noto Sans KR",monospace;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.krow button.sn{font:500 14px "Noto Sans KR",sans-serif}
+.krow button.go{background:var(--blue);color:#fff;font:700 15px "Noto Sans KR",sans-serif;border-color:var(--blue)}
+.krow button:active{background:var(--yel);color:#14202b}
+.kbar.float{position:fixed;left:0;right:0;z-index:50;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.12)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -165,19 +173,21 @@ textarea.code.small{min-height:90px;margin-bottom:0}
    <button class="btn" id="run">실행</button>
    <button class="btn g" id="stop" disabled>중지</button>
    <button class="btn g" id="clr">출력 지우기</button>
+   <span class="seg"><button id="fdn" aria-label="글자 작게">가−</button><button id="fup" aria-label="글자 크게">가+</button></span>
    <span class="status" id="pystat">처음 실행할 때 파이썬 엔진(약 10MB)을 내려받아요</span>
   </div>
   <div class="rgrid">
    <div class="col">
-    <div><label for="code">코드</label><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="print('Hello, Python!')"></textarea></div>
-    <div><label for="stdin">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off"></textarea></div>
+    <div><label for="code">코드</label><textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="print('Hello, Python!')"></textarea>
+     <div class="kbar" id="kbar"><div class="krow" id="krow1"></div><div class="krow" id="krow2"></div></div></div>
+    <div><label for="stdin">input() 값 · 한 줄에 하나씩, 위에서부터 차례로 들어가요</label><textarea id="stdin" class="code small" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea></div>
    </div>
    <div class="col">
     <div><span class="lab2">출력</span><pre class="out" id="out"></pre></div>
     <div class="tip" id="hint" hidden></div>
    </div>
   </div>
-  <p class="foot">Ctrl+Enter 실행 · Tab은 공백 4칸 · 무한 반복이면 중지 · 파일 쓰기(open, os, csv)는 브라우저 안의 가상 폴더에서만 되고 PC 파일은 건드리지 않아요 · 코드는 이 기기에 자동 저장돼요</p>
+  <p class="foot">Ctrl+Enter 실행 · Tab은 공백 4칸 · 괄호와 따옴표는 자동으로 닫혀요 · 폰에서는 코드 칸을 누르면 키보드 위에 코딩 키가 붙어요 · 무한 반복이면 중지 · 파일 쓰기(open, os, csv)는 브라우저 안의 가상 폴더에서만 되고 PC 파일은 건드리지 않아요 · 코드는 이 기기에 자동 저장돼요</p>
  </section>
 </main>
 <footer class="wrap">
@@ -608,12 +618,116 @@ function loadCode(code,stdin){
  $('code').value=code;$('stdin').value=stdin||'';saveCode();out.textContent='';$('hint').hidden=true;setView('run');$('code').focus();return true;
 }
 $('tpl').addEventListener('change',e=>{const t=TPL[e.target.value];e.target.value='';if(t)loadCode(t.c,t.i)});
-$('code').addEventListener('keydown',e=>{
- const ta=e.target;
- if(e.key=='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runCode();return}
- if(e.key=='Tab'&&!e.shiftKey){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('    ',a,b,'end');ta.dispatchEvent(new Event('input'))}
- if(e.key=='Enter'&&!e.ctrlKey){const a=ta.selectionStart,line=ta.value.slice(0,a).split('\n').pop();let ind=line.match(/^ */)[0];if(/:\s*$/.test(line))ind+='    ';if(ind){e.preventDefault();ta.setRangeText('\n'+ind,a,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'))}}
+// ===== 편집 도우미 (폰 입력) =====
+const ed=$('code');
+const UNDO=[],REDO=[];let lastSnap=0;
+const cur=()=>({v:ed.value,a:ed.selectionStart,b:ed.selectionEnd});
+function snap(force){const now=Date.now(),s=cur(),top=UNDO[UNDO.length-1];
+ if(top&&top.v===s.v){lastSnap=now;return}
+ if(force||now-lastSnap>800){UNDO.push(s);if(UNDO.length>300)UNDO.shift();REDO.length=0}
+ lastSnap=now}
+function changed(){ed.dispatchEvent(new Event('input'))}
+function restore(s){ed.value=s.v;ed.setSelectionRange(s.a,s.b);changed();lastSnap=0}
+function undo(){const c=cur();let s=UNDO.pop();while(s&&s.v===c.v)s=UNDO.pop();if(!s)return;REDO.push(c);restore(s)}
+function redo(){const s=REDO.pop();if(!s)return;UNDO.push(cur());restore(s)}
+function curLine(){const a=ed.selectionStart,ls=ed.value.lastIndexOf('\n',a-1)+1;return{ls,text:ed.value.slice(ls,a)}}
+function insert(snip){ // | 는 커서 위치, 여러 줄이면 현재 들여쓰기를 이어 줌
+ snap(true);
+ const a=ed.selectionStart,b=ed.selectionEnd,sel=ed.value.slice(a,b),ind=curLine().text.match(/^ */)[0];
+ let t=snip.replace(/\n/g,'\n'+ind),k=t.indexOf('|');
+ if(k<0)k=t.length;else{t=t.slice(0,k)+t.slice(k+1);if(sel){t=t.slice(0,k)+sel+t.slice(k);k+=sel.length}}
+ ed.setRangeText(t,a,b,'end');ed.setSelectionRange(a+k,a+k);changed();lastSnap=0;
+}
+function shift(dir){
+ snap(true);const v=ed.value,a=ed.selectionStart,b=ed.selectionEnd,ls=v.lastIndexOf('\n',a-1)+1;
+ let le=v.indexOf('\n',b>a?b-1:b);if(le<0)le=v.length;
+ let first=0;const nl=v.slice(ls,le).split('\n').map((l,i)=>{let d;if(dir>0){d=4;l='    '+l}else{const m=l.match(/^ {1,4}/);d=-(m?m[0].length:0);l=l.slice(-d)}if(!i)first=d;return l}).join('\n');
+ ed.setRangeText(nl,ls,le,'preserve');
+ if(a==b){const p=Math.max(ls,a+first);ed.setSelectionRange(p,p)}else ed.setSelectionRange(ls,ls+nl.length);
+ changed();lastSnap=0;
+}
+function moveH(d){const p=Math.max(0,Math.min(ed.value.length,(d<0?ed.selectionStart:ed.selectionEnd)+d));ed.setSelectionRange(p,p)}
+function moveV(d){const v=ed.value,a=ed.selectionStart,ls=v.lastIndexOf('\n',a-1)+1,col=a-ls;let p;
+ if(d<0){if(!ls)return;const ps=v.lastIndexOf('\n',ls-2)+1;p=Math.min(ps+col,ls-1)}
+ else{const le=v.indexOf('\n',a);if(le<0)return;let ne=v.indexOf('\n',le+1);if(ne<0)ne=v.length;p=Math.min(le+1+col,ne)}
+ ed.setSelectionRange(p,p)}
+const PAIR={'(':')','[':']','{':'}',"'":"'",'"':'"'},CLOSE=")]}'\"";
+function typeChar(c){
+ const a=ed.selectionStart,b=ed.selectionEnd,v=ed.value,next=v[a]||'',prev=v[a-1]||'';
+ if(CLOSE.includes(c)&&a==b&&next==c){ed.setSelectionRange(a+1,a+1);return true}
+ if(PAIR[c]){
+  if(a==b&&(c=="'"||c=='"')&&/\w/.test(prev))return false;
+  if(a==b&&/\w/.test(next))return false;
+  insert(c+'|'+PAIR[c]);return true;
+ }
+ return false;
+}
+function newline(){
+ {const v=ed.value,a=ed.selectionStart;let le=v.indexOf('\n',a);if(le<0)le=v.length;if(a==ed.selectionEnd&&a<le&&/^[)\]}'"]*:\s*$/.test(v.slice(a,le)))ed.setSelectionRange(le,le)}
+ const line=curLine().text,a=ed.selectionStart,p=ed.value[a-1]||'',n=ed.value[a]||'';
+ if('([{'.includes(p)&&p&&PAIR[p]==n){insert('\n    |\n');return}
+ insert('\n'+(/:\s*$/.test(line)?'    ':'')+'|');
+}
+ed.addEventListener('beforeinput',e=>{
+ if(e.isComposing)return;
+ const t=e.inputType;
+ if(t=='insertLineBreak'||t=='insertParagraph'){e.preventDefault();newline();return}
+ if(t=='insertText'&&e.data&&e.data.length==1&&typeChar(e.data)){e.preventDefault();return}
+ if(t=='deleteContentBackward'){
+  const a=ed.selectionStart;
+  if(a==ed.selectionEnd&&a>0){
+   const p=ed.value[a-1],n=ed.value[a];
+   if(PAIR[p]&&PAIR[p]===n){e.preventDefault();snap(true);ed.setRangeText('',a-1,a+1,'end');changed();return}
+   const line=curLine().text;
+   if(line&&/^ +$/.test(line)){const r=line.length%4||4;e.preventDefault();snap(true);ed.setRangeText('',a-r,a,'end');changed();return}
+  }
+ }
+ snap(false);
 });
+ed.addEventListener('keydown',e=>{
+ const k=e.key,mod=e.ctrlKey||e.metaKey;
+ if(k=='Enter'&&mod){e.preventDefault();runCode();return}
+ if(k=='Tab'){e.preventDefault();if(e.shiftKey)shift(-1);else if(ed.value.slice(ed.selectionStart,ed.selectionEnd).includes('\n'))shift(1);else insert('    ');return}
+ if(mod&&!e.altKey&&k.toLowerCase()=='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+ if(mod&&k.toLowerCase()=='y'){e.preventDefault();redo()}
+});
+
+// 코딩 키 막대
+const KEYS=[['⇥',()=>{ed.value.slice(ed.selectionStart,ed.selectionEnd).includes('\n')?shift(1):insert('    ')},'들여쓰기'],['⇤',()=>shift(-1),'내어쓰기'],...'()[]{}:\'"=+-*/<>_#.,%'.split('').map(c=>[c,()=>{if(!typeChar(c))insert(c)},c]),
+ ['←',()=>moveH(-1),'왼쪽'],['→',()=>moveH(1),'오른쪽'],['↑',()=>moveV(-1),'위로'],['↓',()=>moveV(1),'아래로'],['↶',undo,'되돌리기'],['↷',redo,'다시 하기']];
+const SNIP=[['print','print(|)'],['input','input(|)'],['if','if |:'],['elif','elif |:',1],['else','else:',1],['for','for i in range(|):'],['while','while |:'],['def','def |():'],
+ ['range','range(|)'],['len','len(|)'],['int','int(|)'],['str','str(|)'],['.append','.append(|)'],['return','return |'],['in',' in '],['==',' == '],['!=',' != '],
+ ['True','True'],['False','False'],['break','break'],['continue','continue'],['import','import |'],['try','try:'],['except','except |:',1],['f"…"',"f'|'"]];
+const kb=$('kbar');
+$('krow1').innerHTML=KEYS.map((k,i)=>`<button type="button" data-k="${i}" aria-label="${esc(k[2])}">${esc(k[0])}</button>`).join('')+`<button type="button" class="go" data-k="run">실행</button>`;
+$('krow2').innerHTML=SNIP.map((s,i)=>`<button type="button" class="sn" data-s="${i}">${esc(s[0])}</button>`).join('');
+['pointerdown','mousedown'].forEach(ev=>kb.addEventListener(ev,e=>{if(e.target.closest('button'))e.preventDefault()}));
+kb.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(document.activeElement!==ed)ed.focus({preventScroll:true});
+ if(b.dataset.k=='run'){runCode();return}
+ if(b.dataset.k!=null){KEYS[+b.dataset.k][1]();return}
+ if(b.dataset.s!=null){const s=SNIP[+b.dataset.s];
+  if(s[2]){const l=curLine();if(/^ {4,}$/.test(l.text)){snap(true);ed.setRangeText('',ed.selectionStart-4,ed.selectionStart,'end')}}
+  insert(s[1])}
+});
+
+// 폰에서는 키보드 바로 위에 붙임
+const coarse=matchMedia('(pointer:coarse)');let edFocus=false;
+function placeBar(){
+ if(!(edFocus&&coarse.matches&&view=='run')){kb.classList.remove('float');kb.style.top='';document.body.style.paddingBottom='';return}
+ kb.classList.add('float');const vv=window.visualViewport,h=kb.offsetHeight;
+ kb.style.top=((vv?vv.offsetTop+vv.height:innerHeight)-h)+'px';document.body.style.paddingBottom=h+'px';
+}
+ed.addEventListener('focus',()=>{edFocus=true;placeBar()});
+ed.addEventListener('blur',()=>{edFocus=false;setTimeout(placeBar,0)});
+if(window.visualViewport){visualViewport.addEventListener('resize',placeBar);visualViewport.addEventListener('scroll',placeBar)}
+
+// 글자 크기
+const FK='py-run-font';let fs=15;try{fs=+localStorage.getItem(FK)||15}catch(e){}
+function setFont(n){fs=Math.max(12,Math.min(24,n));ed.style.fontSize=fs+'px';$('out').style.fontSize=(fs-1)+'px';try{localStorage.setItem(FK,fs)}catch(e){}}
+setFont(fs);
+$('fdn').addEventListener('click',()=>setFont(fs-1));$('fup').addEventListener('click',()=>setFont(fs+1));
 
 const PYV='0.28.3';
 const WSRC=`importScripts('https://cdn.jsdelivr.net/pyodide/v${PYV}/full/pyodide.js');
@@ -684,6 +798,7 @@ function runCode(){
  setRun(true);
  if(!wk)mkWorker();
  if(wkReady)wk.postMessage(msg);else pending=msg;
+ if(matchMedia('(max-width:860px)').matches){ed.blur();setTimeout(()=>out.parentElement.scrollIntoView({block:'start'}),350)}
 }
 $('run').addEventListener('click',runCode);
 $('stop').addEventListener('click',()=>{if(!running)return;try{wk.terminate()}catch(_){}wk=null;wkReady=false;pending=null;clearInterval(lt);outAdd('\n[중지했어요]\n','sys');pyst('중지됨 · 다음 실행 때 엔진을 다시 불러와요');setRun(false)});
