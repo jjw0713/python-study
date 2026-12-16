@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파이썬 진도 노트</title>
+<meta name="claude:search" content="온라인 파이썬 기초 강의의 진도를 관리하는 체크리스트 앱. 섹션별 강의, 퀴즈, 실습 미션을 체크하고 완료 날짜와 메모를 남기며, 각 강의에 맞는 예제 파일과 PDF 경로를 보여 준다. 파란색 헤더와 노란 진행 막대의 학습 플래너, 스터디 트래커.">
+<meta name="theme-color" content="#306998">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1720);--ink:light-dark(#14202b,#e6edf3);--mute:light-dark(#5b6b78,#93a4b3);--line:light-dark(#e3e8ed,#22313f);--blue:#306998;--hero:light-dark(#306998,#173a59);--yel:#ffd43b;--card:light-dark(#f5f8fb,#15212c);--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans KR","Noto Sans KR",sans-serif;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--hero);color:#fff;padding:36px 0 40px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:stretch}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
+.sub{opacity:.85;margin:10px 0 24px}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.pct{font:700 clamp(56px,9vw,88px)/1 "IBM Plex Sans KR",sans-serif;color:var(--yel)}
+.cnt{font-size:17px;opacity:.9}
+.bar{height:14px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden;margin:16px 0 18px}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:8px;transition:width .4s}
+.secbars{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.secbars div{height:40px;background:rgba(255,255,255,.15);border-radius:4px;position:relative;overflow:hidden}
+.secbars div i{position:absolute;left:0;right:0;bottom:0;background:var(--yel)}
+.secbars span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:11px;color:#fff;z-index:1;mix-blend-mode:difference}
+.note{font-size:13px;opacity:.8;margin-top:8px}
+.next{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.next .lab{font-size:14px;color:var(--mute);font-weight:500}
+.next h2{font-size:26px;line-height:1.2}
+.chip{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--card);color:var(--mute);margin-right:6px}
+.files{display:flex;flex-direction:column;gap:6px}
+.file{display:flex;gap:8px;align-items:center;background:var(--card);border-radius:8px;padding:6px 10px;font-size:13px}
+.file code{flex:1;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.file button{border:0;background:none;color:var(--blue);font-weight:700;font-size:13px;min-height:32px;padding:0 6px}
+:root[data-theme=dark] .file button{color:var(--yel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .file button{color:var(--yel)}}
+.tip{font-size:14px;background:light-dark(#fff7d1,#3a3210);border-radius:8px;padding:8px 12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
+.btn.y{background:var(--yel);color:#14202b}
+.btn.g{background:var(--card);color:var(--ink);cursor:pointer}
+.banner{background:var(--yel);color:#14202b;padding:14px 0}
+.banner .wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+main{padding:28px 0 60px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tools h2{font-size:26px;margin-right:auto}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:8px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+details.sec{border-top:1px solid var(--line)}
+details.sec:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 4px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.sn{font:700 15px "IBM Plex Sans KR";width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--blue)}
+.sn.full{background:var(--blue);color:var(--yel)}
+summary h3{font-size:19px}
+.sm{font-size:14px;color:var(--mute)}
+.mini{width:110px;height:8px;background:var(--card);border-radius:5px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--blue)}
+@media(max-width:520px){.mini{display:none}}
+.rows{padding:0 0 14px}
+.row{border-radius:10px}
+.row.open{background:var(--card)}
+.rh{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;align-items:center;gap:6px;min-height:52px}
+.ck{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0}
+.ck b{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;transition:.15s}
+.row.done .ck b{background:var(--blue);border-color:var(--blue)}
+.row.done .ck b::after{content:"";width:7px;height:12px;border:solid var(--yel);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.num{font:500 14px "IBM Plex Sans KR";color:var(--mute);text-align:center}
+.tt{border:0;background:none;text-align:left;color:inherit;padding:10px 0;min-height:44px}
+.row.done .tt{color:var(--mute)}
+.kind{font-size:12px;font-weight:700;padding:1px 8px;border-radius:12px;margin-right:6px;vertical-align:2px}
+.kind.q{background:light-dark(#e3edf6,#1d3348);color:var(--blue)}
+.kind.p{background:var(--yel);color:#14202b}
+.row.now .tt::after{content:"지금 여기";font-size:12px;font-weight:700;background:var(--yel);color:#14202b;border-radius:12px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.dt{font-size:13px;color:var(--mute);padding-right:10px;white-space:nowrap}
+.body{padding:4px 14px 16px 90px;display:grid;gap:10px}
+@media(max-width:600px){.body{padding:4px 12px 14px}}
+textarea{width:100%;min-height:80px;font:16px/1.5 inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.mis{font-size:15px;white-space:pre-line}
+.status{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <div>
+   <h1>파이썬 진도 노트</h1>
+   <p class="sub">인프런 파이썬 기초 강의 · 섹션 11개, 강의 58개</p>
+   <div class="big"><span class="pct" id="pct">0%</span><span class="cnt" id="cnt"></span></div>
+   <div class="bar"><i id="bar" style="width:0"></i></div>
+   <div class="secbars" id="secbars"></div>
+   <p class="note" id="status">불러오는 중…</p>
+  </div>
+  <div class="next" id="next"></div>
+ </div>
+</header>
+<div class="banner" id="banner" hidden>
+ <div class="wrap"><span>딕셔너리(21강)까지 들으셨다면 한 번에 표시할 수 있어요.</span><button class="btn" id="seed">1~21강 완료로 표시</button></div>
+</div>
+<main class="wrap">
+ <div class="tools">
+  <h2>커리큘럼</h2>
+  <div class="seg" role="group" aria-label="보기">
+   <button id="f-all" aria-pressed="true">전체</button>
+   <button id="f-todo" aria-pressed="false">남은 것만</button>
+  </div>
+ </div>
+ <div id="list"></div>
+</main>
+<footer class="wrap">
+ 예제 파일은 <code>C:\Users\JJW\python-study</code> 에 풀어 두었습니다. 경로 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으세요.<br>
+ <div class="acts" style="margin:14px 0"><button class="btn g" id="exp">백업 파일 저장</button><label class="btn g" for="imp">백업 불러오기</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+ 강의실: <a href="https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373">인프런에서 열기</a>
+</footer>
+<script>
+{
+const ROOT='C:\\Users\\JJW\\python-study\\';
+const LINK='https://www.inflearn.com/courses/lecture?courseId=324145&unitId=22373';
+const P=n=>'PDF\\'+n+'.pdf', C=n=>'source_code\\'+n;
+const S=[
+ {t:'파이썬 시작하세요',quiz:1,L:[[1,'파이썬 & 프로그래밍 소개 (1-1)',[P('Chapter01-01-파이썬 & 프로그래밍 소개')]],[2,'파이썬 & 프로그래밍 소개 (1-2)',[]],[3,'기본 환경 설정 (2-1) · Windows',[P('Chapter01-02-파이썬 기본 환경 설정')]],[4,'기본 환경 설정 (2-2) · macOS',[]]]},
+ {t:'강의자료',L:[[5,'예제소스 & 예제파일',['source_code']]]},
+ {t:'파이썬 동작 기초',quiz:1,L:[[6,'Print 사용법 (1-1)',[C('chapter02_01.py'),P('Chapter02-01-파이썬 Print 사용법')]],[7,'Print 사용법 (1-2)',[C('chapter02_01.py')]],[8,'Print 사용법 (1-3)',[C('chapter02_01.py')]],[9,'Print 사용법 (1-4)',[C('chapter02_01_ex1.py')]],[10,'변수 (2-1)',[C('chapter02_02.py'),P('Chapter02-02-파이썬 변수')]],[11,'변수 (2-2)',[C('chapter02_02.py')]]],
+  m:'자기소개 카드 만들기\n이름, 나이, 좋아하는 게임을 변수에 담고 format으로 표처럼 줄 맞춰 출력해 보세요.\n예: {:<6} 은 6칸 왼쪽 정렬, {:>6} 은 오른쪽 정렬.'},
+ {t:'파이썬 기초 자료형',quiz:1,L:[[12,'숫자형 (3-1)',[C('chapter03_01.py'),P('Chapter03-01-숫자형')]],[13,'숫자형 (3-2)',[C('chapter03_01.py')]],[14,'문자형 (4-1)',[C('chapter03_02.py'),P('Chapter03-02-문자형')]],[15,'문자형 (4-2)',[C('chapter03_02.py')]],[16,'문자형 (4-3)',[C('chapter03_02.py')]],[17,'리스트 (5-1)',[C('chapter03_03.py'),P('Chapter03-03-리스트')]],[18,'리스트 (5-2)',[C('chapter03_03.py')]],[19,'튜플 (6-1)',[C('chapter03_04.py'),P('Chapter03-04-튜플')]],[20,'딕셔너리 (7-1)',[C('chapter03_05.py'),P('Chapter03-05-딕셔너리')]],[21,'딕셔너리 (7-2)',[C('chapter03_05.py')]],[22,'집합 (8-1)',[C('chapter03_06.py'),P('Chapter03-06-집합')]]],
+  m:'파일 정리기 1단계\n파일 이름 리스트와 "확장자 → 폴더" 딕셔너리로 {"이미지": [...], "문서": [...]} 결과를 만들어 보세요.\n힌트: rsplit, dict.get, append. 없는 확장자는 "기타"로.'},
+ {t:'파이썬 흐름 제어',quiz:1,L:[[23,'if 구문 (1-1)',[C('chapter04_01.py'),P('Chapter04-01-IF')]],[24,'if 구문 (1-2)',[C('chapter04_01.py')]],[25,'if 구문 (1-3)',[C('chapter04_01.py')]],[26,'for 구문 (2-1)',[C('chapter04_02.py'),P('Chapter04-02-For')]],[27,'for 구문 (2-2)',[C('chapter04_02.py')]],[28,'for 구문 (2-3)',[C('chapter04_02.py')]],[29,'while 구문 (3-1)',[C('chapter04_03.py'),P('Chapter04-03-While')]]],
+  m:'숫자 맞추기 게임\nrandom.randint(1, 100)으로 정답을 정하고, while 반복으로 "더 크게/더 작게"를 알려 주세요. 시도 횟수도 세어 보세요.'},
+ {t:'파이썬 함수 및 입력',quiz:1,L:[[30,'functions (0-0) · 함수 기초',[C('chapter05_00.py'),C('chapter05_00.png')]],[31,'functions (1-1)',[C('chapter05_01.py'),P('Chapter05-01-Functions')]],[32,'functions (1-2)',[C('chapter05_01.py')]],[33,'functions (1-3)',[C('chapter05_01.py')]],[34,'input (2-1)',[C('chapter05_02.py'),P('Chapter05-02-Input')]],[35,'input (2-2)',[C('chapter05_02_ex1.py')]],[36,'복습 시간 (전반부)',[C('chapter05_03_ex1.py')]]],
+  m:'파일 정리기를 함수로\n1단계 코드를 classify(files, categories) 함수로 묶고, input()으로 파일 이름을 입력받아 분류해 보세요.'},
+ {t:'클래스, 모듈, 패키지',quiz:1,L:[[37,'Class (1-1)',[C('chapter06_01.py'),P('Chapter06-01-Class')]],[38,'Class (1-2)',[C('chapter06_01.py')]],[39,'Class (1-3)',[C('chapter06_01.py')]],[40,'Module (2-1)',[C('chapter06_02.py'),C('module_test.py'),P('Chapter06-02-Module')]],[41,'Module (2-2)',[C('chapter06_02.py')]],[42,'Package (3-1)',[C('chapter06_03.py'),C('sub'),P('Chapter06-03-Package')]],[43,'Package (3-2)',[C('chapter06_03.py')]]],
+  m:'영어 단어장 클래스\nWordBook 클래스에 add(단어, 뜻), quiz() 메서드를 만들고, 다른 파일에서 import 해서 써 보세요.'},
+ {t:'파이썬 예외처리',L:[[44,'Exception (1-1)',[C('chapter07_01.py'),P('Chapter07-01-Exception')]],[45,'Exception (1-2)',[C('chapter07_01.py')]]],
+  m:'게임에 예외 처리 넣기\n숫자 맞추기 게임에 문자를 입력해도 꺼지지 않도록 try/except ValueError를 넣어 보세요.'},
+ {t:'파이썬 기본 함수',quiz:1,L:[[46,'Built-in Functions (1-1)',[C('chapter08_01.py'),P('Chapter08-01-내장함수')]],[47,'Built-in Functions (1-2)',[C('chapter08_01.py')]],[48,'External Functions (2-1)',[C('chapter08_02.py'),P('Chapter08-02-외장함수')]],[49,'External Functions (2-2)',[C('chapter08_02.py')]]],
+  m:'파일 정리기 2~3단계\nos.listdir로 테스트 폴더를 읽고, os.makedirs + shutil.move로 실제로 옮겨 보세요.\n꼭 테스트용 폴더에서만!'},
+ {t:'파이썬 파일 읽기/쓰기',quiz:1,L:[[50,'File Write (1-1)',[C('chapter09_01.py'),C('resource'),P('Chapter09-01-File Writer(1)')]],[51,'File Write (1-2)',[C('chapter09_01.py')]],[52,'File Write (1-3)',[C('chapter09_01.py')]],[53,'File Write (2-1) · CSV',[C('chapter09_02.py'),P('Chapter09-02-File Writer(2)')]],[54,'File Write (2-2)',[C('chapter09_02.py')]]],
+  m:'용돈 기록장 CSV\n날짜, 항목, 금액을 input으로 받아 CSV에 추가하고, 항목별 합계를 딕셔너리로 계산해 출력하세요.\n정리기에는 옮긴 기록을 log.txt에 남기는 기능을 붙여 보세요.'},
+ {t:'실전 프로젝트',quiz:1,L:[[55,'Project (1-1) · 행맨',[C('chapter10_01.py'),P('Chapter10-01-실전 프로젝트(1)')]],[56,'Project (1-2)',[C('chapter10_01.py')]],[57,'Project (2-1)',[C('chapter10_02.py'),C('resource\\word_list.csv'),C('sound'),P('Chapter10-02-실전 프로젝트(2)')]],[58,'Project (2-2)',[C('chapter10_02.py')]]],
+  m:'행맨 내 맘대로 바꾸기\n단어 목록을 메이플 용어로 바꾸고, 이미 입력한 글자를 다시 넣으면 경고하고, 점수 기록을 파일에 저장해 보세요.'}
+];
+const TIP={
+ 'source_code\\chapter02_02.py':'23번째 줄 print(type(var) 에 닫는 괄호가 빠져 있어서 그대로 실행하면 SyntaxError가 납니다. 고쳐 보는 것도 연습!',
+ 'source_code\\chapter03_01.py':'list, dict, int 같은 이름을 변수로 쓰고 있어요. 이러면 이후에 list() 함수를 못 씁니다. 실제 코드에서는 이런 이름을 피하세요.',
+ 'source_code\\chapter03_03.py':'마지막 줄 2 is l 은 값 비교가 아니라 "같은 객체인지" 비교입니다. 값 비교는 == 를 쓰세요(최신 파이썬은 경고를 띄웁니다).',
+ 'source_code\\chapter08_02.py':'webbrowser 예제에 import webbrowser 줄이 빠져 있어 NameError가 납니다. 맨 위에 추가하세요.',
+ 'source_code\\chapter09_01.py':'./resource 상대 경로를 쓰므로 터미널에서 source_code 폴더로 이동한 뒤 실행하세요.'
+};
+// flat item list
+const items=[];
+S.forEach((s,i)=>{s.i=i;s.keys=[];
+ s.L.forEach(([n,t,f])=>{const it={k:'L'+n,n,t,f,s:i,kind:'l'};items.push(it);s.keys.push(it.k)});
+ if(s.quiz){const it={k:'Q'+(i+1),n:'',t:'섹션 '+(i+1)+' 퀴즈',f:[],s:i,kind:'q'};items.push(it);s.keys.push(it.k)}
+ if(s.m){const [h,...r]=s.m.split('\n');const it={k:'P'+(i+1),n:'',t:h,body:r.join('\n'),f:[],s:i,kind:'p'};items.push(it);s.keys.push(it.k)}
+});
+const byK=Object.fromEntries(items.map(x=>[x.k,x]));
+const LECT=items.filter(x=>x.kind=='l').length;
+let st={}, db=null, base=null, loaded=false, filter='all';
+const openRows=new Set(), openSecs=new Set();
+const LS='py-progress-v1';
+try{st=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isDone=k=>!!(st[k]&&st[k].done);
+const $=id=>document.getElementById(id);
+
+function persist(k){
+ try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
+ if(db&&base){db.doc(base+'/'+k).set(st[k]).catch(()=>{$('status').textContent='저장 실패: 이 기기에만 저장됨'})}
+}
+function toggle(k){
+ const v=st[k]||{};const d=!v.done;
+ st[k]={done:d,at:d?today():'',memo:v.memo||''};persist(k);render();
+}
+function fileRows(f){
+ return f.map(p=>`<div class="file"><code>${esc(ROOT+p)}</code><button data-copy="${esc(ROOT+p)}">복사</button></div>`+(TIP[p]?`<div class="tip">${esc(TIP[p])}</div>`:'')).join('');
+}
+function nextItem(){return items.find(x=>!isDone(x.k))}
+
+function renderHero(){
+ const dl=items.filter(x=>x.kind=='l'&&isDone(x.k)).length;
+ const all=items.length, da=items.filter(x=>isDone(x.k)).length;
+ const p=Math.round(dl/LECT*100);
+ $('pct').textContent=p+'%';
+ $('cnt').textContent=`강의 ${dl}/${LECT} · 퀴즈·실습 포함 ${da}/${all}`;
+ $('bar').style.width=p+'%';
+ $('secbars').innerHTML=S.map(s=>{const d=s.keys.filter(isDone).length;return `<div title="섹션 ${s.i+1} ${esc(s.t)} ${d}/${s.keys.length}"><span>${s.i+1}</span><i style="height:${d/s.keys.length*100}%"></i></div>`}).join('');
+ const n=nextItem();
+ if(!n){$('next').innerHTML='<span class="lab">다음 할 일</span><h2>전체 완주!</h2><p>이제 크몽 포트폴리오용 프로젝트를 만들 차례예요.</p>';return}
+ const s=S[n.s];
+ const label=n.kind=='l'?`${n.n}강`:n.kind=='q'?'퀴즈':'실습 미션';
+ $('next').innerHTML=`<span class="lab">다음 할 일</span>
+  <div><span class="chip">섹션 ${s.i+1} · ${esc(s.t)}</span><span class="chip">${label}</span></div>
+  <h2>${esc(n.t)}</h2>
+  ${n.body?`<div class="mis">${esc(n.body)}</div>`:''}
+  ${n.f.length?`<div class="files">${fileRows(n.f)}</div>`:''}
+  <div class="acts">${n.kind!='p'?`<a class="btn" href="${LINK}" target="_blank" rel="noopener">인프런 강의실 열기</a>`:''}<button class="btn y" data-done="${n.k}">완료 체크</button></div>`;
+}
+function rowHtml(x,nowK){
+ const v=st[x.k]||{};const open=openRows.has(x.k);
+ const tag=x.kind=='q'?'<span class="kind q">퀴즈</span>':x.kind=='p'?'<span class="kind p">실습</span>':'';
+ return `<div class="row${v.done?' done':''}${open?' open':''}${x.k==nowK?' now':''}" data-k="${x.k}">
+  <div class="rh"><button class="ck" data-toggle="${x.k}" aria-label="${esc(x.t)} 완료" aria-pressed="${!!v.done}"><b></b></button>
+  <span class="num">${x.n}</span>
+  <button class="tt" data-open="${x.k}" aria-expanded="${open}">${tag}${esc(x.t)}</button>
+  <span class="dt">${v.at?esc(v.at.slice(5).replace('-','/')):''}</span></div>
+  ${open?`<div class="body">${x.body?`<div class="mis">${esc(x.body)}</div>`:''}${x.f.length?`<div class="files">${fileRows(x.f)}</div>`:''}
+  <textarea data-memo="${x.k}" placeholder="메모: 헷갈린 점, 질문, 실습 결과…">${esc(v.memo||'')}</textarea></div>`:''}
+ </div>`;
+}
+function renderList(){
+ const nowK=(nextItem()||{}).k;
+ $('list').innerHTML=S.map(s=>{
+  const d=s.keys.filter(isDone).length,tot=s.keys.length;
+  const vis=s.keys.map(k=>byK[k]).filter(x=>filter=='all'||!isDone(x.k));
+  if(filter=='todo'&&!vis.length)return '';
+  const open=openSecs.has(s.i);
+  return `<details class="sec" data-s="${s.i}"${open?' open':''}><summary>
+   <span class="sn${d==tot?' full':''}">${s.i+1}</span>
+   <div><h3>${esc(s.t)}</h3><div class="sm">${d}/${tot} 완료</div></div>
+   <div class="mini"><i style="width:${d/tot*100}%"></i></div></summary>
+   <div class="rows">${vis.map(x=>rowHtml(x,nowK)).join('')}</div></details>`;
+ }).join('');
+}
+function render(){renderHero();renderList();
+ $('banner').hidden=!(loaded&&!items.some(x=>isDone(x.k)));
+}
+
+// events
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-toggle],[data-done],[data-open],[data-copy],#seed,#f-all,#f-todo');
+ if(!t)return;
+ if(t.dataset.toggle)toggle(t.dataset.toggle);
+ else if(t.dataset.done)toggle(t.dataset.done);
+ else if(t.dataset.open){const k=t.dataset.open;openRows.has(k)?openRows.delete(k):openRows.add(k);renderList()}
+ else if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='복사됨';setTimeout(()=>t.textContent='복사',1200)}).catch(()=>{t.textContent='직접 선택해 복사'})}
+ else if(t.id=='seed'){
+  const ks=items.filter(x=>(x.kind=='l'&&x.n<=21)||x.k=='Q1'||x.k=='Q3').map(x=>x.k);
+  ks.forEach(k=>{st[k]={done:true,at:'',memo:(st[k]&&st[k].memo)||''}});
+  try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}
+  openSecs.clear();openSecs.add(nextItem().s);
+  render();
+ }
+ else if(t.id=='f-all'||t.id=='f-todo'){filter=t.id=='f-all'?'all':'todo';$('f-all').setAttribute('aria-pressed',filter=='all');$('f-todo').setAttribute('aria-pressed',filter=='todo');renderList()}
+});
+document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s==null)return;e.target.open?openSecs.add(+s):openSecs.delete(+s)},true);
+let mt=null;
+document.addEventListener('input',e=>{const k=e.target.dataset.memo;if(!k)return;
+ const v=st[k]||{done:false,at:''};st[k]={done:!!v.done,at:v.at||'',memo:e.target.value};
+ clearTimeout(mt);mt=setTimeout(()=>persist(k),700)});
+
+// open the section with the next item
+{const n=nextItem();if(n)openSecs.add(n.s)}
+render();
+
+// app mode: this device only, with backup file
+loaded=true;
+$('status').textContent='이 기기에 자동 저장됨 · 다른 기기로 옮길 땐 아래 백업 사용';
+render();
+$('exp').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({app:'py-progress',v:1,saved:today(),st},null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='python-progress-'+today()+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+$('imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const o=JSON.parse(await f.text());const data=o.st||o;
+  if(typeof data!=='object')throw 0;
+  const ok={};for(const k in data){if(byK[k]&&data[k]&&typeof data[k]=='object')ok[k]={done:!!data[k].done,at:String(data[k].at||''),memo:String(data[k].memo||'')}}
+  st=ok;try{localStorage.setItem(LS,JSON.stringify(st))}catch(_){}
+  openSecs.clear();{const n=nextItem();if(n)openSecs.add(n.s)}
+  render();$('status').textContent='백업을 불러왔어요 ('+Object.keys(ok).length+'개 항목)';
+ }catch(_){$('status').textContent='백업 파일을 읽지 못했어요'}
+ e.target.value='';
+});
+if('serviceWorker' in navigator&&location.protocol!='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
