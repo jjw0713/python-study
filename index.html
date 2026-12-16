@@ -35,7 +35,8 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
 .secbars{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
 .secbars div{height:40px;background:rgba(255,255,255,.15);border-radius:4px;position:relative;overflow:hidden}
 .secbars div i{position:absolute;left:0;right:0;bottom:0;background:var(--yel)}
-.secbars span{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:11px;color:#fff;z-index:1;mix-blend-mode:difference}
+.secbars span{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.85);z-index:1}
+.secbars span.dk{color:#14202b}
 .note{font-size:13px;opacity:.8;margin-top:8px}
 .next{background:var(--bg);color:var(--ink);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .next .lab{font-size:14px;color:var(--mute);font-weight:500}
@@ -136,6 +137,52 @@ textarea.code.small{min-height:90px;margin-bottom:0}
 .krow button.go{background:var(--blue);color:#fff;font:700 15px "Noto Sans KR",sans-serif;border-color:var(--blue)}
 .krow button:active{background:var(--yel);color:#14202b}
 .kbar.float{position:fixed;left:0;right:0;z-index:50;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+
+.bnav{display:none}
+@media(hover:hover) and (pointer:fine){.kbar{display:none}}
+@media(max-width:700px){
+ .tabs{display:none}
+ .tools:has(#fseg[hidden]){display:none}
+ #fseg{margin-left:0!important}
+ .bnav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .bnav button{border:0;background:none;color:var(--mute);min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:500}
+ .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bnav button[data-view=run] svg path{fill:currentColor}
+ .bnav button[aria-pressed=true]{color:var(--blue);font-weight:700}
+ body{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+ footer{padding-bottom:24px}
+}
+@media(max-width:700px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .bnav button[aria-pressed=true]{color:var(--yel)}}
+:root[data-theme=dark] .bnav button[aria-pressed=true]{color:var(--yel)}
+@media(max-width:600px){
+ header{padding:18px 0 20px}
+ h1{font-size:26px}
+ .sub{display:none}
+ .big{margin-top:8px;gap:10px}
+ .pct{font-size:48px}
+ .cnt{font-size:14px}
+ .bar{height:10px;margin:10px 0 10px}
+ .secbars div{height:28px}
+ .note{font-size:12px;margin-top:6px}
+ .top{gap:16px}
+ .next{padding:16px;gap:10px;border-radius:12px}
+ .next h2{font-size:21px}
+ .next .acts .btn{flex:1 1 auto;justify-content:center}
+ main{padding-top:16px}
+ summary{padding:12px 2px;gap:10px}
+ summary h3{font-size:17px}
+ .sn{width:38px;height:38px}
+ .rbar{gap:8px}
+ .rbar select{flex:1 1 100%}
+ .rbar .btn{padding:0 12px}
+ .rbar .seg button{padding:0 10px}
+ .qc{padding:14px;gap:4px}
+ .qc h3{font-size:17px}
+ #pystat{flex-basis:100%}
+ textarea.code{min-height:260px}
+ .out{min-height:200px}
+ .qq{font-size:19px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -170,7 +217,7 @@ textarea.code.small{min-height:90px;margin-bottom:0}
  <section id="runv" hidden>
   <div class="rbar">
    <select id="tpl" aria-label="예제 불러오기"><option value="">실습 시작 코드 불러오기…</option></select>
-   <button class="btn" id="run">실행</button>
+   <button class="btn" id="runbtn">실행</button>
    <button class="btn g" id="stop" disabled>중지</button>
    <button class="btn g" id="clr">출력 지우기</button>
    <span class="seg"><button id="fdn" aria-label="글자 작게">가−</button><button id="fup" aria-label="글자 크게">가+</button></span>
@@ -190,6 +237,7 @@ textarea.code.small{min-height:90px;margin-bottom:0}
   <p class="foot">Ctrl+Enter 실행 · Tab은 공백 4칸 · 괄호와 따옴표는 자동으로 닫혀요 · 폰에서는 코드 칸을 누르면 키보드 위에 코딩 키가 붙어요 · 무한 반복이면 중지 · 파일 쓰기(open, os, csv)는 브라우저 안의 가상 폴더에서만 되고 PC 파일은 건드리지 않아요 · 코드는 이 기기에 자동 저장돼요</p>
  </section>
 </main>
+<nav class="bnav" aria-label="화면"><button data-view="list" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>커리큘럼</button><button data-view="quiz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg>개념 퀴즈</button><button data-view="run" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>실행기</button></nav>
 <footer class="wrap">
  예제 파일은 강의 2섹션의 "예제소스 &amp; 예제파일" 압축 파일에 들어 있어요. 파일 이름 옆 복사 버튼을 누른 뒤 VS Code의 파일 열기(Ctrl+P)에 붙여 넣으면 바로 찾을 수 있어요.<br>
  <div class="acts" style="margin:14px 0"><button class="btn g" id="exp">백업 파일 저장</button><label class="btn g" for="imp">백업 불러오기</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
@@ -767,7 +815,7 @@ const out=$('out');
 function outAdd(t,cls){if(out.textContent.length>200000){if(!out.dataset.full){out.dataset.full=1;const s=document.createElement('span');s.className='sys';s.textContent='\n[출력이 너무 많아 생략해요]\n';out.append(s)}return}
  const s=document.createElement('span');if(cls)s.className=cls;s.textContent=t;out.append(s);out.scrollTop=out.scrollHeight}
 const pyst=t=>{$('pystat').textContent=t};
-function setRun(on){running=on;$('run').disabled=on;$('stop').disabled=!on}
+function setRun(on){running=on;$('runbtn').disabled=on;$('stop').disabled=!on}
 function mkWorker(){
  wk=new Worker(URL.createObjectURL(new Blob([WSRC],{type:'text/javascript'})));wkReady=false;
  const t0=Date.now();clearInterval(lt);pyst('파이썬 엔진 불러오는 중…');
@@ -800,7 +848,7 @@ function runCode(){
  if(wkReady)wk.postMessage(msg);else pending=msg;
  if(matchMedia('(max-width:860px)').matches){ed.blur();setTimeout(()=>out.parentElement.scrollIntoView({block:'start'}),350)}
 }
-$('run').addEventListener('click',runCode);
+$('runbtn').addEventListener('click',runCode);
 $('stop').addEventListener('click',()=>{if(!running)return;try{wk.terminate()}catch(_){}wk=null;wkReady=false;pending=null;clearInterval(lt);outAdd('\n[중지했어요]\n','sys');pyst('중지됨 · 다음 실행 때 엔진을 다시 불러와요');setRun(false)});
 $('clr').addEventListener('click',()=>{out.textContent='';$('hint').hidden=true});
 
@@ -817,7 +865,7 @@ function setView(v){
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-view],[data-qs],[data-qw],[data-qa],#qnext,#qback,[data-try],[data-tpl]');if(!t)return;
- if(t.dataset.view)setView(t.dataset.view);
+ if(t.dataset.view){setView(t.dataset.view);const m=document.querySelector('main'),top=m.getBoundingClientRect().top+scrollY-8;if(matchMedia('(max-width:700px)').matches||scrollY>top)scrollTo(0,top)}
  else if(t.dataset.qs!=null)startQuiz(+t.dataset.qs,false);
  else if(t.dataset.qw!=null)startQuiz(+t.dataset.qw,true);
  else if(t.dataset.qa!=null)answer(+t.dataset.qa);
@@ -850,7 +898,7 @@ function renderHero(){
  $('pct').textContent=p+'%';
  $('cnt').textContent=`강의 ${dl}/${LECT} · 퀴즈·실습 포함 ${da}/${all}`;
  $('bar').style.width=p+'%';
- $('secbars').innerHTML=S.map(s=>{const d=s.keys.filter(isDone).length;return `<div title="섹션 ${s.i+1} ${esc(s.t)} ${d}/${s.keys.length}"><span>${s.i+1}</span><i style="height:${d/s.keys.length*100}%"></i></div>`}).join('');
+ $('secbars').innerHTML=S.map(s=>{const d=s.keys.filter(isDone).length;return `<div title="섹션 ${s.i+1} ${esc(s.t)} ${d}/${s.keys.length}"><span class="${d/s.keys.length>.55?'dk':''}">${s.i+1}</span><i style="height:${d/s.keys.length*100}%"></i></div>`}).join('');
  const n=nextItem();
  if(!n){$('next').innerHTML='<span class="lab">다음 할 일</span><h2>전체 완주!</h2><p>이제 크몽 포트폴리오용 프로젝트를 만들 차례예요.</p>';return}
  const s=S[n.s];
@@ -899,7 +947,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.done)toggle(t.dataset.done);
  else if(t.dataset.open){const k=t.dataset.open;openRows.has(k)?openRows.delete(k):openRows.add(k);renderList()}
  else if(t.dataset.copy){navigator.clipboard.writeText(t.dataset.copy).then(()=>{t.textContent='복사됨';setTimeout(()=>t.textContent='복사',1200)}).catch(()=>{t.textContent='직접 선택해 복사'})}
- else if(t.id=='f-all'||t.id=='f-todo'){filter=t.id=='f-all'?'all':'todo';$('f-all').setAttribute('aria-pressed',filter=='all');$('f-todo').setAttribute('aria-pressed',filter=='todo');renderList()}
+ else if(t.id=='f-all'||t.id=='f-todo'){filter=t.id=='f-all'?'all':'todo';try{localStorage.setItem('py-filter',filter)}catch(_){};$('f-all').setAttribute('aria-pressed',filter=='all');$('f-todo').setAttribute('aria-pressed',filter=='todo');renderList()}
 });
 document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s==null)return;e.target.open?openSecs.add(+s):openSecs.delete(+s)},true);
 let mt=null;
@@ -909,6 +957,7 @@ document.addEventListener('input',e=>{const k=e.target.dataset.memo;if(!k)return
 
 // open the section with the next item
 {const n=nextItem();if(n)openSecs.add(n.s)}
+try{if(localStorage.getItem('py-filter')=='todo'){filter='todo';$('f-all').setAttribute('aria-pressed','false');$('f-todo').setAttribute('aria-pressed','true')}}catch(_){}
 render();
 
 // app mode: this device only, with backup file
